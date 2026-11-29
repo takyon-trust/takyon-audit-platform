@@ -4,7 +4,11 @@ Automated compliance checks, read-only cloud posture evidence collection, regula
 
 ## Repository Governance
 
-- **Branching model:** Trunk-based development on `main`.
+- **Branching model:** Trunk-based development on `main`. All non-`main` branches must use a Conventional Commits prefix (`feat/`, `fix/`, `docs/`, `style/`, `refactor/`, `perf/`, `test/`, `build/`, `ci/`, `chore/`, `revert/`) followed by a lowercase slug — enforced by GitHub Rulesets, required PR checks, and `.githooks/pre-push`.
+- **Commit standard:** All commits and PR titles must follow [Conventional Commits](https://www.conventionalcommits.org/) (`<type>[optional (scope)][!]: <description>`) — enforced by GitHub Rulesets, required PR checks, and `.githooks/commit-msg`. Enable local hooks once per clone with:
+  ```bash
+  git config core.hooksPath .githooks
+  ```
 - **Protected `main` branch:** Direct pushes, force pushes, and branch deletions are blocked (including for admins). All changes go through pull requests with passing status checks, linear history, squash merges, and resolved review threads.
 - **Supply-chain hardening:** All third-party GitHub Actions in `.github/workflows/` must be pinned to immutable 40-character commit SHAs (enforced both by CI checks and GitHub's `sha_pinning_required` repository setting).
 - **Release gates:** Release tags (`v*` and `sha256-*`) are protected against deletion, updates, force pushes, and unauthorized creation; GitHub Native **Immutable Releases** locks published assets and tags permanently; `staging` and `production` environments accept deployments from `main` only, with manual approval required for `production`.
