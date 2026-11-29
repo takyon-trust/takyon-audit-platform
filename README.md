@@ -7,4 +7,18 @@ Automated compliance checks, read-only cloud posture evidence collection, regula
 - **Branching model:** Trunk-based development on `main`.
 - **Protected `main` branch:** Direct pushes, force pushes, and branch deletions are blocked (including for admins). All changes go through pull requests with passing status checks, linear history, squash merges, and resolved review threads.
 - **Supply-chain hardening:** All third-party GitHub Actions in `.github/workflows/` must be pinned to immutable 40-character commit SHAs (enforced both by CI checks and GitHub's `sha_pinning_required` repository setting).
-- **Release gates:** Release tags (`v*` and `sha256-*`) are protected against deletion, updates, force pushes, and unauthorized creation (temporarily allowing `RepositoryAdmin` bypass until the dedicated Takyon Release GitHub App is registered); `staging` and `production` environments accept deployments from `main` only, with manual approval required for `production`.
+- **Release gates:** Release tags (`v*` and `sha256-*`) are protected against deletion, updates, force pushes, and unauthorized creation; GitHub Native **Immutable Releases** locks published assets and tags permanently; `staging` and `production` environments accept deployments from `main` only, with manual approval required for `production`.
+
+## Immutable & Verifiable Releases
+
+Releases are built deterministically by `.github/workflows/release.yml` using native `git archive | gzip -n -9`, verified byte-for-byte across two independent GitHub Actions runners, attested via keyless OIDC SLSA v1.0 provenance (`actions/attest-build-provenance`), and published through the `production` approval gate as immutable GitHub Releases.
+
+Customers and Certification Body (CB) auditors can independently verify any downloaded release:
+
+```bash
+sha256sum -c SHA256SUMS
+gh attestation verify takyon-audit-platform-vX.Y.Z.tar.gz \
+  --repo takyon-trust/takyon-audit-platform \
+  --signer-workflow "takyon-trust/takyon-audit-platform/.github/workflows/release.yml" \
+  --predicate-type "https://slsa.dev/provenance/v1"
+```

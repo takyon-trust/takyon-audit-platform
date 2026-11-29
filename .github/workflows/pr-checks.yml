@@ -59,6 +59,19 @@ jobs:
           print("All GitHub Actions in .github/workflows/ are pinned to immutable commit SHAs.")
           EOF
 
+      - name: Verify deterministic archive build
+        run: |
+          set -euo pipefail
+          git archive --format=tar --prefix="takyon-audit-platform-ci/" HEAD | gzip -n -9 > /tmp/repro-a.tar.gz
+          git archive --format=tar --prefix="takyon-audit-platform-ci/" HEAD | gzip -n -9 > /tmp/repro-b.tar.gz
+          HASH_A="$(sha256sum /tmp/repro-a.tar.gz | awk '{print $1}')"
+          HASH_B="$(sha256sum /tmp/repro-b.tar.gz | awk '{print $1}')"
+          if [ "$HASH_A" != "$HASH_B" ]; then
+            echo "::error::Deterministic archive check failed: $HASH_A != $HASH_B"
+            exit 1
+          fi
+          echo "Deterministic archive verified: sha256:${HASH_A}"
+
       - name: Verify repository baseline
         run: |
           echo "PR baseline check passed for ${{ github.sha }}"
