@@ -10,6 +10,7 @@ Automated compliance checks, read-only cloud posture evidence collection, regula
   git config core.hooksPath .githooks
   ```
 - **Protected `main` branch:** Direct pushes, force pushes, and branch deletions are blocked (including for admins). All changes go through pull requests with passing status checks, linear history, squash merges, and resolved review threads.
+- **Audit traceability:** Every PR into `main` must link a valid Takyon Trust monday.com ticket URL in its description (boards `18441854782` or `18441855983`) and reference that ticket ID in the PR title (persisted into the squash commit on `main`). When `MONDAY_API_TOKEN` is configured as a repository secret, CI also verifies ticket existence and active status against the monday.com API.
 - **Supply-chain hardening:** All third-party GitHub Actions in `.github/workflows/` must be pinned to immutable 40-character commit SHAs (enforced both by CI checks and GitHub's `sha_pinning_required` repository setting).
 - **Release gates:** Release tags (`v*` and `sha256-*`) are protected against deletion, updates, force pushes, and unauthorized creation; GitHub Native **Immutable Releases** locks published assets and tags permanently; `staging` and `production` environments accept deployments from `main` only, with manual approval required for `production`.
 
