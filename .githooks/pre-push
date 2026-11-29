@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ZERO_SHA="0000000000000000000000000000000000000000"
+BRANCH_PATTERN='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)/[a-z0-9][a-z0-9._/-]*$'
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$local_sha" = "$ZERO_SHA" ]; then
+    continue
+  fi
+
+  case "$remote_ref" in
+    refs/heads/main)
+      continue
+      ;;
+    refs/heads/*)
+      BRANCH_NAME="${remote_ref#refs/heads/}"
+      if ! [[ "$BRANCH_NAME" =~ $BRANCH_PATTERN ]]; then
+        cat >&2 <<EOF
+ERROR: Branch name does not follow the Conventional Commits prefix policy.
+
+  Received: ${BRANCH_NAME}
+
+  Expected: <type>/<lowercase-slug>
+  Allowed prefixes: feat/, fix/, docs/, style/, refactor/, perf/, test/, build/, ci/, chore/, revert/
+  Example: feat/13669370045-branch-naming-enforcement
+EOF
+        exit 1
+      fi
+      ;;
+  esac
+done

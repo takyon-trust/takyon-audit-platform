@@ -4,6 +4,11 @@ on:
   pull_request:
     branches:
       - main
+    types:
+      - opened
+      - edited
+      - synchronize
+      - reopened
 
 permissions:
   contents: read
@@ -19,6 +24,61 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify branch name follows Conventional Commits prefix
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          BRANCH_PATTERN='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)/[a-z0-9][a-z0-9._/-]*$'
+          if ! [[ "$HEAD_REF" =~ $BRANCH_PATTERN ]]; then
+            echo "::error::Branch name '${HEAD_REF}' does not follow the Conventional Commits prefix policy (<type>/<lowercase-slug>, e.g. feat/my-change)."
+            exit 1
+          fi
+          echo "Branch name verified: ${HEAD_REF}"
+
+      - name: Verify PR title follows Conventional Commits
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          set -euo pipefail
+          COMMIT_PATTERN='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: .+$'
+          if ! [[ "$PR_TITLE" =~ $COMMIT_PATTERN ]]; then
+            echo "::error::PR title '${PR_TITLE}' does not follow Conventional Commits (<type>[optional (scope)][!]: <description>)."
+            exit 1
+          fi
+          echo "PR title verified: ${PR_TITLE}"
+
+      - name: Verify all PR commits follow Conventional Commits
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          COMMIT_PATTERN='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._/-]+\))?!?: .+$'
+          COMMITS="$(git rev-list "${BASE_SHA}..${HEAD_SHA}")"
+          if [ -z "$COMMITS" ]; then
+            echo "::error::No commits found between ${BASE_SHA} and ${HEAD_SHA}"
+            exit 1
+          fi
+
+          FAILED=0
+          while IFS= read -r SHA; do
+            SUBJECT="$(git log -1 --format=%s "$SHA")"
+            if ! [[ "$SUBJECT" =~ $COMMIT_PATTERN ]]; then
+              echo "::error::Commit ${SHA} does not follow Conventional Commits: '${SUBJECT}'"
+              FAILED=1
+            else
+              echo "OK ${SHA:0:7}: ${SUBJECT}"
+            fi
+          done <<< "$COMMITS"
+
+          if [ "$FAILED" -ne 0 ]; then
+            exit 1
+          fi
+          echo "All commits in PR follow Conventional Commits."
 
       - name: Verify GitHub Actions SHA pinning
         run: |
