@@ -6,4 +6,5 @@ Automated compliance checks, read-only cloud posture evidence collection, regula
 
 - **Branching model:** Trunk-based development on `main`.
 - **Protected `main` branch:** Direct pushes, force pushes, and branch deletions are blocked (including for admins). All changes go through pull requests with passing status checks, linear history, squash merges, and resolved review threads.
-- **Release gates:** Release tags (`v*`) are immutable; `staging` and `production` environments accept deployments from protected branches only, with manual approval required for `production`.
+- **Supply-chain hardening:** All third-party GitHub Actions in `.github/workflows/` must be pinned to immutable 40-character commit SHAs (enforced both by CI checks and GitHub's `sha_pinning_required` repository setting).
+- **Release gates:** Release tags (`v*` and `sha256-*`) are protected against deletion, updates, force pushes, and unauthorized creation (temporarily allowing `RepositoryAdmin` bypass until the dedicated Takyon Release GitHub App is registered); `staging` and `production` environments accept deployments from `main` only, with manual approval required for `production`.

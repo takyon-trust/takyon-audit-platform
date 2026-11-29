@@ -18,7 +18,46 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Verify GitHub Actions SHA pinning
+        run: |
+          python3 - <<'EOF'
+          import pathlib
+          import re
+          import sys
+
+          workflow_dir = pathlib.Path(".github/workflows")
+          uses_re = re.compile(r"^\s*(?:-\s*)?uses:\s*['\"]?([^'\"\s#]+)['\"]?")
+          sha_re = re.compile(r"@[0-9a-f]{40}$")
+          docker_digest_re = re.compile(r"^docker://.+@sha256:[0-9a-f]{64}$")
+
+          errors = []
+          for path in sorted(list(workflow_dir.glob("*.yml")) + list(workflow_dir.glob("*.yaml"))):
+              for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+                  stripped = line.strip()
+                  if stripped.startswith("#"):
+                      continue
+                  match = uses_re.match(line)
+                  if not match:
+                      continue
+                  ref = match.group(1)
+                  if ref.startswith("./"):
+                      continue
+                  if ref.startswith("docker://"):
+                      if not docker_digest_re.match(ref):
+                          errors.append(f"{path}:{lineno}: Docker action '{ref}' must be pinned to @sha256:<64-hex>")
+                  elif not sha_re.search(ref):
+                      errors.append(f"{path}:{lineno}: Action '{ref}' must be pinned to a 40-char commit SHA")
+
+          if errors:
+              print("Unpinned GitHub Actions detected:", file=sys.stderr)
+              for err in errors:
+                  print(f"  - {err}", file=sys.stderr)
+              sys.exit(1)
+
+          print("All GitHub Actions in .github/workflows/ are pinned to immutable commit SHAs.")
+          EOF
 
       - name: Verify repository baseline
         run: |
