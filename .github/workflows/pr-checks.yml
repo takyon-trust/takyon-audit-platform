@@ -80,6 +80,110 @@ jobs:
           fi
           echo "All commits in PR follow Conventional Commits."
 
+      - name: Verify linked monday.com ticket traceability
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          MONDAY_API_TOKEN: ${{ secrets.MONDAY_API_TOKEN }}
+        run: |
+          python3 - <<'EOF'
+          import json
+          import os
+          import re
+          import sys
+          import urllib.request
+
+          pr_title = os.environ.get("PR_TITLE", "")
+          pr_body = os.environ.get("PR_BODY", "")
+          api_token = os.environ.get("MONDAY_API_TOKEN", "").strip()
+
+          # Strip HTML comments so template examples cannot satisfy the gate
+          clean_body = re.sub(r"<!--.*?-->", "", pr_body, flags=re.DOTALL)
+
+          allowed_boards = {"18441854782", "18441855983"}
+          url_re = re.compile(
+              r"https://islamaymanelkadis-team-company\.monday\.com/boards/(18441854782|18441855983)/pulses/([0-9]{8,})\b"
+          )
+
+          matches = url_re.findall(clean_body)
+          if not matches:
+              print(
+                  "::error::PR description must link at least one valid Takyon Trust monday.com ticket URL "
+                  "(https://islamaymanelkadis-team-company.monday.com/boards/<18441854782|18441855983>/pulses/<item-id>).",
+                  file=sys.stderr,
+              )
+              sys.exit(1)
+
+          tickets = {}
+          for board_id, item_id in matches:
+              tickets[item_id] = board_id
+
+          title_matched = [
+              item_id
+              for item_id in tickets
+              if re.search(rf"(?<!\d){re.escape(item_id)}(?!\d)", pr_title)
+          ]
+          if not title_matched:
+              ids_list = ", ".join(sorted(tickets))
+              print(
+                  f"::error::PR title must reference at least one linked monday.com ticket ID from the PR description "
+                  f"(expected one of: {ids_list}, e.g. '(#{sorted(tickets)[0]})').",
+                  file=sys.stderr,
+              )
+              sys.exit(1)
+
+          print(f"Verified linked monday.com ticket(s) in PR body & title: {', '.join(sorted(tickets))}")
+
+          if not api_token:
+              print("Note: MONDAY_API_TOKEN not configured; skipping live monday.com API existence verification.")
+              sys.exit(0)
+
+          ids_csv = ", ".join(sorted(tickets))
+          query = f"query {{ items(ids: [{ids_csv}]) {{ id name state board {{ id }} }} }}"
+          req = urllib.request.Request(
+              "https://api.monday.com/v2",
+              data=json.dumps({"query": query}).encode("utf-8"),
+              headers={
+                  "Authorization": api_token,
+                  "Content-Type": "application/json",
+                  "API-Version": "2024-10",
+              },
+              method="POST",
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=15) as resp:
+                  payload = json.loads(resp.read().decode("utf-8"))
+          except Exception as exc:
+              print(f"::error::Failed to verify monday.com ticket via API: {exc}", file=sys.stderr)
+              sys.exit(1)
+
+          if payload.get("errors"):
+              print(f"::error::monday.com API returned errors: {payload['errors']}", file=sys.stderr)
+              sys.exit(1)
+
+          found = {str(item["id"]): item for item in payload.get("data", {}).get("items", [])}
+          api_errors = []
+          for item_id, expected_board in sorted(tickets.items()):
+              item = found.get(item_id)
+              if not item:
+                  api_errors.append(f"Ticket {item_id} was not found in monday.com")
+                  continue
+              if item.get("state") != "active":
+                  api_errors.append(f"Ticket {item_id} is not active (state={item.get('state')})")
+              actual_board = str(item.get("board", {}).get("id", ""))
+              if actual_board not in allowed_boards or actual_board != expected_board:
+                  api_errors.append(
+                      f"Ticket {item_id} belongs to board {actual_board}, not linked board {expected_board}"
+                  )
+
+          if api_errors:
+              for err in api_errors:
+                  print(f"::error::{err}", file=sys.stderr)
+              sys.exit(1)
+
+          print("Live monday.com API verification succeeded for all linked ticket(s).")
+          EOF
+
       - name: Verify GitHub Actions SHA pinning
         run: |
           python3 - <<'EOF'
