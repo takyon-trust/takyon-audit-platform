@@ -41,3 +41,7 @@ Every pull request into `main` runs 100% free, open-source, and GitHub-native ga
 - **CycloneDX & SPDX SBOM + Signing:** Anchore Syft generates both `sbom.cdx.json` and `sbom.spdx.json`, validated on every PR and cryptographically signed via keyless OIDC (`actions/attest-sbom`) on every release.
 - **Testing & AI Guardrails:** `pytest` across `tests/unit`, `tests/integration`, `tests/smoke`, and `tests/e2e`, plus Promptfoo compliance guardrail evaluations (`evals/promptfooconfig.yaml`).
 - **Post-Deploy DAST & Live Verification (`.github/workflows/post-deploy-verification.yml`):** OWASP ZAP Baseline DAST scan plus live Smoke & E2E checks against `STAGING_URL` (and runnable on-demand with `run_self_test=true`).
+
+## AI-Assisted Development
+
+See [docs/ai-assisted-dev.md](docs/ai-assisted-dev.md) for local setup of **AWS Toolkit** (`.vscode/extensions.json`), **AWS MCP Server** (`ap-southeast-1`), and **AWS Labs Threat Composer AI MCP**.
