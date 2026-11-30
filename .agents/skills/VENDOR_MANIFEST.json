@@ -208,6 +208,40 @@
         ".agents/skills/aws-well-architected-review/references/structured-output.md": "43a6145ef8412e7ac234e55e015259ee62f059ca12d3fed4197b73679debc6ca"
       }
     },
+    "promptfoo-evals": {
+      "upstream_repo": "promptfoo/promptfoo",
+      "commit_sha": "2509c605ed09a4211494f83d3709662f3152f419",
+      "upstream_path": "plugins/promptfoo/skills/promptfoo-evals",
+      "license": "MIT",
+      "files": {
+        ".agents/skills/promptfoo-evals/SKILL.md": "897473f598d1b96816f08c755fa83c9cbf85b4012ba0ce28213faaa5f5df63e3",
+        ".agents/skills/promptfoo-evals/agents/openai.yaml": "9632b009a937b9ed6d4c9319e6b0c2a2cc20f3b4d0dac78cc90cbeef1f6f7b83",
+        ".agents/skills/promptfoo-evals/references/eval-patterns.md": "6a546f974d815ad4420ab40884284bf7853b5cdfcdad7c398280be61db7e0f26"
+      }
+    },
+    "promptfoo-redteam-run": {
+      "upstream_repo": "promptfoo/promptfoo",
+      "commit_sha": "2509c605ed09a4211494f83d3709662f3152f419",
+      "upstream_path": "plugins/promptfoo/skills/promptfoo-redteam-run",
+      "license": "MIT",
+      "files": {
+        ".agents/skills/promptfoo-redteam-run/SKILL.md": "e415f8aa8a4701c68307e52c44ed30d4c562f1d75acf2510c2b4ef8e753fab91",
+        ".agents/skills/promptfoo-redteam-run/agents/openai.yaml": "b7b9861a9a373290387c91b55384556b7acbdac7f366c120b64e8cd052dc91af",
+        ".agents/skills/promptfoo-redteam-run/references/redteam-run-patterns.md": "1b73169dea967d83751fb798450151d1c7c0042ad92e32501cbb4a237466f291"
+      }
+    },
+    "promptfoo-redteam-setup": {
+      "upstream_repo": "promptfoo/promptfoo",
+      "commit_sha": "2509c605ed09a4211494f83d3709662f3152f419",
+      "upstream_path": "plugins/promptfoo/skills/promptfoo-redteam-setup",
+      "license": "MIT",
+      "files": {
+        ".agents/skills/promptfoo-redteam-setup/SKILL.md": "1b7328db864449e439dc9529a2b3688d841db9c44e1d79aa4e9f5f3be911a9b4",
+        ".agents/skills/promptfoo-redteam-setup/agents/openai.yaml": "706c63bd2f40845470b64fda8ff909d6ead42d7a700fbc72f50e4a24bcfea38e",
+        ".agents/skills/promptfoo-redteam-setup/references/redteam-setup-patterns.md": "bd097aae1c4a0d07652b1c2f07bfb5dea0c2a720fdcfc8e3e76d22c10381acce",
+        ".agents/skills/promptfoo-redteam-setup/scripts/openapi-operation-to-redteam-config.mjs": "73896e229e6a809ca91f03a6cea97f4c2252c2e5852063fb298da917cd0aa8c9"
+      }
+    },
     "securing-s3-buckets": {
       "upstream_repo": "aws/agent-toolkit-for-aws",
       "commit_sha": "a2ba262c1a05b69c0bc3c77ccd86b10f083079d0",
