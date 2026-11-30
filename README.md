@@ -42,6 +42,10 @@ Every pull request into `main` runs 100% free, open-source, and GitHub-native ga
 - **Testing & AI Guardrails:** `pytest` across `tests/unit`, `tests/integration`, `tests/smoke`, and `tests/e2e`, plus Promptfoo compliance guardrail evaluations (`evals/promptfooconfig.yaml`).
 - **Post-Deploy DAST & Live Verification (`.github/workflows/post-deploy-verification.yml`):** OWASP ZAP Baseline DAST scan plus live Smoke & E2E checks against `STAGING_URL` (and runnable on-demand with `run_self_test=true`).
 
-## AI-Assisted Development
+## AI-Assisted Development & Architecture Context
 
-See [docs/ai-assisted-dev.md](docs/ai-assisted-dev.md) for local setup of **AWS Toolkit** (`.vscode/extensions.json`), **AWS MCP Server** (`ap-southeast-1`), and **AWS Labs Threat Composer AI MCP**.
+- **Agent Rules:** [AGENTS.md](AGENTS.md) (root contracts; subsystem rules live in scoped `AGENTS.md` files)
+- **Master System Architecture & Design Document:** [docs/architecture/design-doc.md](docs/architecture/design-doc.md)
+- **MVP Implementation Specification:** [docs/ANTIGRAVITY_MVP_SPEC.md](docs/ANTIGRAVITY_MVP_SPEC.md)
+- **Control-Mapping Schema & Starter Checks:** [docs/architecture/control-mapping-schema.md](docs/architecture/control-mapping-schema.md)
+- **Local Tooling Setup (AWS Toolkit, AWS MCP Server, Threat Composer AI MCP):** [docs/ai-assisted-dev.md](docs/ai-assisted-dev.md)
