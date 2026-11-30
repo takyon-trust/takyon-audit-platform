@@ -1,0 +1,25 @@
+[project]
+name = "takyon-audit-platform"
+version = "0.1.0"
+description = "Takyon Trust automated compliance audit and evidence verification platform"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "unit: fast isolated unit tests",
+    "integration: integration tests across repo tools and packaging",
+    "smoke: repo governance contract and live health endpoint smoke tests",
+    "e2e: end-to-end tests against a deployed environment",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S603", "S607"]
+"evals/**/*.py" = ["S101"]

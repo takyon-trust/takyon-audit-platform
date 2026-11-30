@@ -1,0 +1,71 @@
+---
+- name: Compliant Takyon collector S3 WORM vault, KMS key, and read-only IAM policy pass all rules
+  input:
+    Resources:
+      EvidenceVaultBucket:
+        Type: AWS::S3::Bucket
+        Properties:
+          ObjectLockEnabled: true
+          PublicAccessBlockConfiguration:
+            BlockPublicAcls: true
+            BlockPublicPolicy: true
+            IgnorePublicAcls: true
+            RestrictPublicBuckets: true
+          BucketEncryption:
+            ServerSideEncryptionConfiguration:
+              - ServerSideEncryptionByDefault:
+                  SSEAlgorithm: aws:kms
+      EvidenceVaultKey:
+        Type: AWS::KMS::Key
+        Properties:
+          EnableKeyRotation: true
+      CollectorReadOnlyPolicy:
+        Type: AWS::IAM::ManagedPolicy
+        Properties:
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - iam:GetAccountSummary
+                  - config:DescribeConfigRules
+                Resource: "*"
+  expectations:
+    rules:
+      s3_vault_public_access_blocked: PASS
+      s3_vault_object_lock_enabled: PASS
+      s3_vault_kms_encrypted: PASS
+      kms_key_rotation_enabled: PASS
+      iam_no_wildcard_actions: PASS
+
+- name: Non-compliant S3 bucket without WORM/KMS/public-block, non-rotating KMS key, and wildcard IAM fail
+  input:
+    Resources:
+      InsecureBucket:
+        Type: AWS::S3::Bucket
+        Properties:
+          ObjectLockEnabled: false
+          BucketEncryption:
+            ServerSideEncryptionConfiguration:
+              - ServerSideEncryptionByDefault:
+                  SSEAlgorithm: AES256
+      StaticKey:
+        Type: AWS::KMS::Key
+        Properties:
+          EnableKeyRotation: false
+      OverprivilegedPolicy:
+        Type: AWS::IAM::Policy
+        Properties:
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: "*"
+                Resource: "*"
+  expectations:
+    rules:
+      s3_vault_public_access_blocked: FAIL
+      s3_vault_object_lock_enabled: FAIL
+      s3_vault_kms_encrypted: FAIL
+      kms_key_rotation_enabled: FAIL
+      iam_no_wildcard_actions: FAIL

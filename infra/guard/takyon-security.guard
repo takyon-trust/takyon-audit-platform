@@ -1,0 +1,43 @@
+# Takyon Trust CloudFormation Security Policy-as-Code (AWS cfn-guard)
+# Enforces non-negotiable read-only collector, KMS CMK, and S3 WORM vault invariants.
+
+let s3_buckets = Resources.*[ Type == 'AWS::S3::Bucket' ]
+
+rule s3_vault_public_access_blocked when %s3_buckets !empty {
+    %s3_buckets.Properties.PublicAccessBlockConfiguration exists
+    %s3_buckets.Properties.PublicAccessBlockConfiguration {
+        BlockPublicAcls == true
+        BlockPublicPolicy == true
+        IgnorePublicAcls == true
+        RestrictPublicBuckets == true
+    }
+}
+
+rule s3_vault_object_lock_enabled when %s3_buckets !empty {
+    %s3_buckets.Properties.ObjectLockEnabled == true
+}
+
+rule s3_vault_kms_encrypted when %s3_buckets !empty {
+    %s3_buckets.Properties.BucketEncryption.ServerSideEncryptionConfiguration[*].ServerSideEncryptionByDefault.SSEAlgorithm == 'aws:kms'
+}
+
+let kms_keys = Resources.*[ Type == 'AWS::KMS::Key' ]
+
+rule kms_key_rotation_enabled when %kms_keys !empty {
+    %kms_keys.Properties.EnableKeyRotation == true
+}
+
+let iam_policies = Resources.*[ Type in ['AWS::IAM::Policy', 'AWS::IAM::ManagedPolicy'] ]
+
+rule iam_no_wildcard_actions when %iam_policies !empty {
+    %iam_policies.Properties.PolicyDocument.Statement[*] {
+        when Effect == 'Allow' {
+            when Action is_string {
+                Action != '*'
+            }
+            when Action is_list {
+                Action[*] != '*'
+            }
+        }
+    }
+}

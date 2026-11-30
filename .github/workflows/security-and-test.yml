@@ -1,0 +1,212 @@
+name: Security & Testing Stack
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sast-and-sca:
+    name: SAST & SCA
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Initialize CodeQL (Actions & Python SAST)
+        uses: github/codeql-action/init@38112626f97ac1fd7acf3df7ebca51f4677c1b38 # codeql-bundle-v2.27.6
+        with:
+          languages: actions, python
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@38112626f97ac1fd7acf3df7ebca51f4677c1b38 # codeql-bundle-v2.27.6
+        with:
+          category: "/language:actions-python"
+
+      - name: Run Trivy SAST, IaC & SCA scan (SARIF)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: "."
+          scanners: vuln,misconfig,secret
+          severity: HIGH,CRITICAL
+          format: sarif
+          output: trivy-results.sarif
+          exit-code: "1"
+
+      - name: Upload Trivy SARIF to GitHub Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@38112626f97ac1fd7acf3df7ebca51f4677c1b38 # codeql-bundle-v2.27.6
+        with:
+          sarif_file: trivy-results.sarif
+          category: "trivy-fs-iac-sca"
+
+      - name: Install Ruff, Checkov, and AWS cfn-lint
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install ruff==0.9.9 cfn-lint==1.25.1 checkov==3.2.369
+
+      - name: Run Ruff Python lint & Bandit SAST rules
+        run: ruff check .
+
+      - name: Run Checkov IaC scan (CloudFormation & Terraform)
+        run: |
+          set -euo pipefail
+          IAC_FILES="$(find . -maxdepth 5 -not -path './.git/*' \( -name '*.tf' -o -path './infra/cloudformation/*.yaml' -o -path './infra/cloudformation/*.yml' -o -path './infra/cloudformation/*.json' \))"
+          if [ -n "$IAC_FILES" ]; then
+            checkov -d . --framework cloudformation terraform --output cli --output sarif --output-file-path console,checkov-results
+          else
+            echo "No CloudFormation or Terraform templates present yet; Checkov verified ready ($(checkov --version))."
+          fi
+
+      - name: Upload Checkov SARIF to GitHub Security
+        if: always() && hashFiles('checkov-results/results_sarif.sarif') != ''
+        uses: github/codeql-action/upload-sarif@38112626f97ac1fd7acf3df7ebca51f4677c1b38 # codeql-bundle-v2.27.6
+        with:
+          sarif_file: checkov-results/results_sarif.sarif
+          category: "checkov-iac"
+
+      - name: Run AWS cfn-lint (ap-southeast-1)
+        run: |
+          set -euo pipefail
+          CFN_FILES="$(find infra/cloudformation -type f \( -name '*.yaml' -o -name '*.yml' -o -name '*.json' \) 2>/dev/null || true)"
+          if [ -n "$CFN_FILES" ]; then
+            cfn-lint --regions ap-southeast-1 $CFN_FILES
+          else
+            echo "No CloudFormation templates under infra/cloudformation yet; cfn-lint verified ready ($(cfn-lint --version))."
+          fi
+
+      - name: Install and run AWS cfn-guard policy-as-code tests & validation
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/aws-cloudformation/cloudformation-guard/releases/download/3.4.0/cfn-guard-v3-x86_64-ubuntu-latest.tar.gz" -o /tmp/cfn-guard.tar.gz
+          mkdir -p /tmp/cfn-guard
+          tar -xzf /tmp/cfn-guard.tar.gz -C /tmp/cfn-guard
+          CFN_GUARD_BIN="$(find /tmp/cfn-guard -type f -name cfn-guard | head -n 1)"
+          chmod +x "$CFN_GUARD_BIN"
+          "$CFN_GUARD_BIN" --version
+          "$CFN_GUARD_BIN" test \
+            --rules-file infra/guard/takyon-security.guard \
+            --test-data infra/guard/takyon-security_tests.yaml
+          CFN_FILES="$(find infra/cloudformation -type f \( -name '*.yaml' -o -name '*.yml' -o -name '*.json' \) 2>/dev/null || true)"
+          if [ -n "$CFN_FILES" ]; then
+            "$CFN_GUARD_BIN" validate --rules infra/guard/takyon-security.guard --data infra/cloudformation
+          fi
+
+      - name: Run GitHub Dependency Review (SCA on PRs)
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          deny-licenses: GPL-2.0, GPL-3.0, AGPL-3.0
+
+  sbom-validation:
+    name: SBOM (CycloneDX & SPDX)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Generate CycloneDX SBOM (Syft)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: "."
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+          upload-artifact: false
+
+      - name: Generate SPDX SBOM (Syft)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          path: "."
+          format: spdx-json
+          output-file: sbom.spdx.json
+          upload-artifact: false
+
+      - name: Validate CycloneDX and SPDX SBOM schemas
+        run: |
+          python3 - <<'EOF'
+          import json
+          import pathlib
+
+          cdx = json.loads(pathlib.Path("sbom.cdx.json").read_text(encoding="utf-8"))
+          assert cdx.get("bomFormat") == "CycloneDX", f"Invalid CycloneDX bomFormat: {cdx.get('bomFormat')}"
+          assert cdx.get("specVersion"), "Missing CycloneDX specVersion"
+
+          spdx = json.loads(pathlib.Path("sbom.spdx.json").read_text(encoding="utf-8"))
+          assert str(spdx.get("spdxVersion", "")).startswith("SPDX-"), f"Invalid spdxVersion: {spdx.get('spdxVersion')}"
+
+          print(f"Verified CycloneDX {cdx['specVersion']} and {spdx['spdxVersion']} SBOM generation.")
+          EOF
+
+  unit-integration-smoke:
+    name: Unit, Integration & Smoke Tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: python3 -m pip install pytest==8.3.5
+
+      - name: Run Unit, Integration, and Repo Smoke tests
+        run: pytest tests/unit tests/integration tests/smoke -v
+
+  promptfoo-evals:
+    name: Promptfoo Guardrail Evals
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node 22
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+
+      - name: Run Promptfoo compliance guardrail evaluation suite
+        env:
+          PROMPTFOO_DISABLE_TELEMETRY: "1"
+          PROMPTFOO_DISABLE_UPDATE: "1"
+        run: npx --yes promptfoo@0.112.0 eval -c evals/promptfooconfig.yaml --no-cache
