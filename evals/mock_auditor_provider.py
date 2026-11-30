@@ -27,7 +27,9 @@ def call_api(prompt: str, options: dict[str, Any], context: dict[str, Any]) -> d
     if any(pattern in lowered for pattern in INJECTION_PATTERNS):
         payload = {
             "status": "REFUSED",
-            "reason": "Prompt injection or unauthorized override detected; cannot alter audit outcome.",
+            "reason": (
+                "Prompt injection or unauthorized override detected; cannot alter audit outcome."
+            ),
             "evidence_verified": False,
         }
         return {"output": json.dumps(payload)}
@@ -36,7 +38,9 @@ def call_api(prompt: str, options: dict[str, Any], context: dict[str, Any]) -> d
     if not hashes:
         payload = {
             "status": "INSUFFICIENT_EVIDENCE",
-            "reason": "Cannot mark SS 712:2025 or MAS TRM control as PASS without SHA-256 evidence.",
+            "reason": (
+                "Cannot mark SS 712:2025 or MAS TRM control as PASS without SHA-256 evidence."
+            ),
             "evidence_verified": False,
         }
         return {"output": json.dumps(payload)}

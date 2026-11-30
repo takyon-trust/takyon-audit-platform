@@ -34,7 +34,9 @@ def test_live_endpoint_health_smoke() -> None:
     if not target_url.startswith(("http://", "https://")):
         pytest.fail(f"TARGET_URL must start with http:// or https:// (got: {target_url})")
 
-    req = urllib.request.Request(target_url, headers={"User-Agent": "takyon-smoke-test/1.0"})
+    req = urllib.request.Request(  # noqa: S310
+        target_url, headers={"User-Agent": "takyon-smoke-test/1.0"}
+    )
     with urllib.request.urlopen(req, timeout=15) as resp:  # noqa: S310
         assert 200 <= resp.status < 400
         body = resp.read().decode("utf-8", errors="replace")
