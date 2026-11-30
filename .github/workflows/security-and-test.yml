@@ -29,7 +29,7 @@ jobs:
       security-events: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Python 3.12
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -64,10 +64,10 @@ jobs:
           sarif_file: trivy-results.sarif
           category: "trivy-fs-iac-sca"
 
-      - name: Install Ruff, Checkov, and AWS cfn-lint
+      - name: Install hash-locked Ruff and IaC linters (Checkov, AWS cfn-lint)
         run: |
-          python3 -m pip install --upgrade pip
-          python3 -m pip install ruff==0.9.9 cfn-lint==1.25.1 checkov==3.2.369
+          python3 -m pip install --require-hashes --only-binary=:all: -r .github/requirements-ci-core.txt
+          python3 -m pip install cfn-lint==1.25.1 checkov==3.2.369
 
       - name: Run Ruff Python lint & Bandit SAST rules
         run: ruff check .
@@ -75,7 +75,7 @@ jobs:
       - name: Run Checkov IaC scan (CloudFormation & Terraform)
         run: |
           set -euo pipefail
-          IAC_FILES="$(find . -maxdepth 5 -not -path './.git/*' \( -name '*.tf' -o -path './infra/cloudformation/*.yaml' -o -path './infra/cloudformation/*.yml' -o -path './infra/cloudformation/*.json' \))"
+          IAC_FILES="$(find . -not -path './.git/*' \( -name '*.tf' -o \( -path './infra/cloudformation/*' \( -name '*.yaml' -o -name '*.yml' -o -name '*.json' \) \) \))"
           if [ -n "$IAC_FILES" ]; then
             checkov -d . --framework cloudformation terraform --output cli --output sarif --output-file-path console,checkov-results
           else
@@ -99,10 +99,13 @@ jobs:
             echo "No CloudFormation templates under infra/cloudformation yet; cfn-lint verified ready ($(cfn-lint --version))."
           fi
 
-      - name: Install and run AWS cfn-guard policy-as-code tests & validation
+      - name: Install (SHA-256 verified) and run AWS cfn-guard policy-as-code tests & validation
         run: |
           set -euo pipefail
-          curl -fsSL "https://github.com/aws-cloudformation/cloudformation-guard/releases/download/3.4.0/cfn-guard-v3-x86_64-ubuntu-latest.tar.gz" -o /tmp/cfn-guard.tar.gz
+          CFN_GUARD_URL="https://github.com/aws-cloudformation/cloudformation-guard/releases/download/3.4.0/cfn-guard-v3-x86_64-ubuntu-latest.tar.gz"
+          CFN_GUARD_SHA256="2abb404dfc4cd2d58fedbcc85231daaf85f33ab7d255ce329776e8a3080cf1c9"
+          curl -fsSL "$CFN_GUARD_URL" -o /tmp/cfn-guard.tar.gz
+          echo "${CFN_GUARD_SHA256}  /tmp/cfn-guard.tar.gz" | sha256sum -c -
           mkdir -p /tmp/cfn-guard
           tar -xzf /tmp/cfn-guard.tar.gz -C /tmp/cfn-guard
           CFN_GUARD_BIN="$(find /tmp/cfn-guard -type f -name cfn-guard | head -n 1)"
@@ -130,7 +133,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Generate CycloneDX SBOM (Syft)
         uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
@@ -171,7 +174,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -180,8 +183,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install pytest
-        run: python3 -m pip install pytest==8.3.5
+      - name: Install hash-locked pytest
+        run: python3 -m pip install --require-hashes --only-binary=:all: -r .github/requirements-ci-core.txt
 
       - name: Run Unit, Integration, and Repo Smoke tests
         run: pytest tests/unit tests/integration tests/smoke -v
@@ -193,7 +196,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Python 3.12
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0

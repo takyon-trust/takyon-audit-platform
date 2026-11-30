@@ -5,13 +5,13 @@ Automated compliance checks, read-only cloud posture evidence collection, regula
 ## Repository Governance
 
 - **Branching model:** Trunk-based development on `main`. All non-`main` branches must use a Conventional Commits prefix (`feat/`, `fix/`, `docs/`, `style/`, `refactor/`, `perf/`, `test/`, `build/`, `ci/`, `chore/`, `revert/`) followed by a lowercase slug — enforced by GitHub Rulesets, required PR checks, and `.githooks/pre-push`.
-- **Commit standard:** All commits and PR titles must follow [Conventional Commits](https://www.conventionalcommits.org/) (`<type>[optional (scope)][!]: <description>`) — enforced by GitHub Rulesets, required PR checks, and `.githooks/commit-msg`. Enable local hooks once per clone with:
+- **Commit standard:** All commits and PR titles must follow [Conventional Commits](https://www.conventionalcommits.org/) (`<type>[optional (scope)][!]: <description>`) — enforced on `main` via required PR checks (`PR Baseline Check`) and locally via `.githooks/commit-msg` (with GitHub Ruleset `commit_message_pattern` pre-configured for push-time enforcement on GitHub Enterprise). Enable local hooks once per clone with:
   ```bash
   git config core.hooksPath .githooks
   ```
 - **Protected `main` branch:** Direct pushes, force pushes, and branch deletions are blocked (including for admins). All changes go through pull requests with passing status checks, linear history, squash merges, and resolved review threads.
 - **Audit traceability:** Every PR into `main` must link a valid Takyon Trust monday.com ticket URL in its description (boards `18441854782` or `18441855983`) and reference that ticket ID in the PR title (persisted into the squash commit on `main`). When `MONDAY_API_TOKEN` is configured as a repository secret, CI also verifies ticket existence and active status against the monday.com API.
-- **Supply-chain hardening:** All third-party GitHub Actions in `.github/workflows/` must be pinned to immutable 40-character commit SHAs (enforced both by CI checks and GitHub's `sha_pinning_required` repository setting).
+- **Supply-chain hardening:** GitHub Actions are restricted via `allowed_actions: selected` (GitHub-owned + explicitly allowlisted security/AWS actions only) and `sha_pinning_required: true` (all 40-char commit SHAs, Node 24-native `actions/checkout@v7.0.1`). Downloaded binaries (`cfn-guard`) verify exact SHA-256 checksums before execution, and core CI Python tools (`ruff`, `pytest`) install from hash-locked wheels (`.github/requirements-ci-core.txt`).
 - **Release gates:** Release tags (`v*` and `sha256-*`) are protected against deletion, updates, force pushes, and unauthorized creation; GitHub Native **Immutable Releases** locks published assets and tags permanently; `staging` and `production` environments accept deployments from `main` only, with manual approval required for `production`.
 
 ## Immutable & Verifiable Releases
