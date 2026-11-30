@@ -40,7 +40,8 @@ jobs:
           python-version: "3.12"
 
       - name: Install hash-locked pytest
-        run: python3 -m pip install --require-hashes --only-binary=:all: -r .github/requirements-ci-core.txt
+        run: |
+          python3 -m pip install --require-hashes --only-binary=:all: -r .github/requirements-ci-core.txt
 
       - name: Run Smoke and E2E tests
         env:

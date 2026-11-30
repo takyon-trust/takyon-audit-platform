@@ -184,7 +184,8 @@ jobs:
           python-version: "3.12"
 
       - name: Install hash-locked pytest
-        run: python3 -m pip install --require-hashes --only-binary=:all: -r .github/requirements-ci-core.txt
+        run: |
+          python3 -m pip install --require-hashes --only-binary=:all: -r .github/requirements-ci-core.txt
 
       - name: Run Unit, Integration, and Repo Smoke tests
         run: pytest tests/unit tests/integration tests/smoke -v
