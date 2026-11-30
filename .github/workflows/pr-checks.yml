@@ -30,8 +30,14 @@ jobs:
       - name: Verify branch name follows Conventional Commits prefix
         env:
           HEAD_REF: ${{ github.head_ref }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
         run: |
           set -euo pipefail
+          if [ "$PR_AUTHOR" = "dependabot[bot]" ] && [ "$PR_AUTHOR_TYPE" = "Bot" ] && [[ "$HEAD_REF" =~ ^dependabot/[a-zA-Z0-9._/-]+$ ]]; then
+            echo "Dependabot branch name verified: ${HEAD_REF}"
+            exit 0
+          fi
           BRANCH_PATTERN='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)/[a-z0-9][a-z0-9._/-]*$'
           if ! [[ "$HEAD_REF" =~ $BRANCH_PATTERN ]]; then
             echo "::error::Branch name '${HEAD_REF}' does not follow the Conventional Commits prefix policy (<type>/<lowercase-slug>, e.g. feat/my-change)."
@@ -84,6 +90,8 @@ jobs:
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_BODY: ${{ github.event.pull_request.body }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
           MONDAY_API_TOKEN: ${{ secrets.MONDAY_API_TOKEN }}
         run: |
           python3 - <<'EOF'
@@ -92,6 +100,12 @@ jobs:
           import re
           import sys
           import urllib.request
+
+          pr_author = os.environ.get("PR_AUTHOR", "")
+          pr_author_type = os.environ.get("PR_AUTHOR_TYPE", "")
+          if pr_author == "dependabot[bot]" and pr_author_type == "Bot":
+              print("Automated dependency update PR from dependabot[bot]; exempt from manual monday.com ticket linkage.")
+              sys.exit(0)
 
           pr_title = os.environ.get("PR_TITLE", "")
           pr_body = os.environ.get("PR_BODY", "")

@@ -18,10 +18,20 @@ updates:
       include: "scope"
     open-pull-requests-limit: 5
 
-  - package-ecosystem: "npm"
-    directory: "/"
+  - package-ecosystem: "pip"
+    directory: "/.github"
     schedule:
       interval: "weekly"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: "npm"
+    directory: "/evals"
+    schedule:
+      interval: "weekly"
+    versioning-strategy: "increase"
     commit-message:
       prefix: "chore"
       include: "scope"
