@@ -1,0 +1,105 @@
+name: Post-Deploy Verification (DAST, E2E & Smoke)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: "Target staging/prod base URL to test (defaults to vars.STAGING_URL)"
+        required: false
+        type: string
+      run_self_test:
+        description: "Run against an ephemeral local HTTP server on the runner to verify DAST/Smoke/E2E wiring"
+        required: false
+        default: false
+        type: boolean
+  workflow_call:
+    inputs:
+      target_url:
+        description: "Target base URL to verify after deployment"
+        required: true
+        type: string
+  schedule:
+    - cron: "0 3 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-and-e2e:
+    name: Live Smoke & E2E Tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: python3 -m pip install pytest==8.3.5
+
+      - name: Run Smoke and E2E tests
+        env:
+          INPUT_URL: ${{ inputs.target_url }}
+          STAGING_URL: ${{ vars.STAGING_URL }}
+          SELF_TEST: ${{ inputs.run_self_test }}
+        run: |
+          set -euo pipefail
+          TARGET="${INPUT_URL:-$STAGING_URL}"
+          SERVER_PID=""
+          if [ "$SELF_TEST" = "true" ] && [ -z "$TARGET" ]; then
+            mkdir -p /tmp/smoke-site
+            printf '{"status":"ok","service":"takyon-audit-platform"}\n' > /tmp/smoke-site/index.html
+            python3 -m http.server 18080 --bind 127.0.0.1 --directory /tmp/smoke-site >/dev/null 2>&1 &
+            SERVER_PID=$!
+            trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+            sleep 1
+            TARGET="http://127.0.0.1:18080/"
+          fi
+          TARGET_URL="$TARGET" pytest tests/smoke tests/e2e -v
+
+  dast-zap-baseline:
+    name: DAST (OWASP ZAP Baseline)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Resolve DAST target URL
+        id: target
+        env:
+          INPUT_URL: ${{ inputs.target_url }}
+          STAGING_URL: ${{ vars.STAGING_URL }}
+          SELF_TEST: ${{ inputs.run_self_test }}
+        run: |
+          set -euo pipefail
+          TARGET="${INPUT_URL:-$STAGING_URL}"
+          if [ -n "$TARGET" ]; then
+            echo "url=$TARGET" >> "$GITHUB_OUTPUT"
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          elif [ "$SELF_TEST" = "true" ]; then
+            mkdir -p /tmp/zap-site
+            printf '<!doctype html><html lang="en"><head><title>Takyon Self Test</title></head><body>OK</body></html>\n' > /tmp/zap-site/index.html
+            RUNNER_TRACKING_ID="" nohup python3 -m http.server 18081 --bind 0.0.0.0 --directory /tmp/zap-site >/tmp/zap-server.log 2>&1 </dev/null &
+            sleep 1
+            DOCKER_HOST_IP="$(ip -4 addr show docker0 | awk '/inet / {print $2}' | cut -d/ -f1)"
+            echo "url=http://${DOCKER_HOST_IP}:18081/" >> "$GITHUB_OUTPUT"
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No TARGET_URL or STAGING_URL configured yet; skipping DAST until staging is deployed."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run OWASP ZAP Baseline DAST scan
+        if: ${{ steps.target.outputs.enabled == 'true' }}
+        uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
+        with:
+          target: ${{ steps.target.outputs.url }}
+          allow_issue_writing: false
+          fail_action: false
