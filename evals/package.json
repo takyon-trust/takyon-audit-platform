@@ -1,0 +1,9 @@
+{
+  "name": "takyon-audit-platform-evals",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pinned Promptfoo compliance guardrail evaluation runner (monitored by Dependabot)",
+  "devDependencies": {
+    "promptfoo": "0.126.0"
+  }
+}

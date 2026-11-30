@@ -45,6 +45,7 @@ jobs:
         uses: github/codeql-action/analyze@38112626f97ac1fd7acf3df7ebca51f4677c1b38 # codeql-bundle-v2.27.6
         with:
           category: "/language:actions-python"
+          upload: ${{ github.actor != 'dependabot[bot]' && 'always' || 'never' }}
 
       - name: Run Trivy SAST, IaC & SCA scan (SARIF)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
@@ -58,7 +59,7 @@ jobs:
           exit-code: "1"
 
       - name: Upload Trivy SARIF to GitHub Security
-        if: always()
+        if: always() && github.actor != 'dependabot[bot]'
         uses: github/codeql-action/upload-sarif@38112626f97ac1fd7acf3df7ebca51f4677c1b38 # codeql-bundle-v2.27.6
         with:
           sarif_file: trivy-results.sarif
@@ -67,7 +68,7 @@ jobs:
       - name: Install hash-locked Ruff and IaC linters (Checkov, AWS cfn-lint)
         run: |
           python3 -m pip install --require-hashes --only-binary=:all: -r .github/requirements-ci-core.txt
-          python3 -m pip install cfn-lint==1.25.1 checkov==3.2.369
+          python3 -m pip install -r .github/requirements-ci-iac.txt
 
       - name: Run Ruff Python lint & Bandit SAST rules
         run: ruff check .
@@ -83,7 +84,7 @@ jobs:
           fi
 
       - name: Upload Checkov SARIF to GitHub Security
-        if: always() && hashFiles('checkov-results/results_sarif.sarif') != ''
+        if: always() && github.actor != 'dependabot[bot]' && hashFiles('checkov-results/results_sarif.sarif') != ''
         uses: github/codeql-action/upload-sarif@38112626f97ac1fd7acf3df7ebca51f4677c1b38 # codeql-bundle-v2.27.6
         with:
           sarif_file: checkov-results/results_sarif.sarif
@@ -213,4 +214,6 @@ jobs:
         env:
           PROMPTFOO_DISABLE_TELEMETRY: "1"
           PROMPTFOO_DISABLE_UPDATE: "1"
-        run: npx --yes promptfoo@0.112.0 eval -c evals/promptfooconfig.yaml --no-cache --no-write
+        run: |
+          npm --prefix evals install --no-audit --no-fund --no-package-lock
+          ./evals/node_modules/.bin/promptfoo eval -c evals/promptfooconfig.yaml --no-cache --no-write
