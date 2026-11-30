@@ -1,0 +1,9 @@
+# Takyon Trust — Deterministic Collector Rules (`collector/AGENTS.md`)
+
+- **Single-Tenant In-Customer-Account Execution (`ap-southeast-1`):** The collector deploys and executes inside each customer's own AWS account using either the stack-provisioned least-privilege role or the customer's BYO `ExistingCollectorRoleArn`. Do not design or require a shared multi-tenant Takyon SaaS collector account. Optional multi-account scans run strictly within the customer's own AWS Organization via StackSets / customer-internal read-only roles.
+- **Strict Read-Only AWS Telemetry:** Runners under `collector/src/runners/` (`ctl_iam.py`, `ctl_net.py`, `ctl_cmp.py`, `ctl_dat.py`, `ctl_log.py`, `ctl_ai.py`) may invoke only read-only AWS APIs (`boto3`, AWS Config Aggregator/SQL, Security Hub CSPM, IAM Access Analyzer, Inspector2, GuardDuty, CloudTrail, KMS metadata, Secrets Manager metadata—never `GetSecretValue`).
+- **Customer-Owned S3 Evidence Vault & Zero Egress:**
+  - Write full raw JSON snapshots directly to the customer's KMS-encrypted, Object-Locked (WORM) S3 bucket in `ap-southeast-1` with SHA-256 payload digests.
+  - Sanitized evaluation records emitted to the in-account reasoning/audit plane must strip all secret values, KMS key material, full IAM policy JSONs, private IP topologies, and PII/NRIC.
+- **BYO Networking & KMS Compatibility:** Respect customer-supplied `ExistingKmsKeyArn` on all S3 PutObject/SSE-KMS writes and ensure all `boto3` clients work cleanly over customer PrivateLink VPC endpoints (`VpcId`, `PrivateSubnetIds`, `SecurityGroupIds`) with zero public internet requirement.
+- **Testing Requirement:** Every new or modified runner must ship with deterministic `pytest` unit tests (`tests/unit/`) and `moto` integration tests (`tests/integration/`) proving both compliant and non-compliant verdicts plus zero-egress payload sanitization. Run `make lint` and `make test` before pushing.

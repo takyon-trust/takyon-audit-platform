@@ -48,4 +48,5 @@ Every pull request into `main` runs 100% free, open-source, and GitHub-native ga
 - **Master System Architecture & Design Document:** [docs/architecture/design-doc.md](docs/architecture/design-doc.md)
 - **MVP Implementation Specification:** [docs/ANTIGRAVITY_MVP_SPEC.md](docs/ANTIGRAVITY_MVP_SPEC.md)
 - **Control-Mapping Schema & Starter Checks:** [docs/architecture/control-mapping-schema.md](docs/architecture/control-mapping-schema.md)
+- **Local & CI Command Runner:** [Makefile](Makefile) — run `make help` to view targets (`make lint`, `make test`, `make cfn-lint`, `make cfn-guard`, `make checkov`, `make evals`, `make verify`)
 - **Local Tooling Setup (AWS Toolkit, AWS MCP Server, Threat Composer AI MCP):** [docs/ai-assisted-dev.md](docs/ai-assisted-dev.md)
