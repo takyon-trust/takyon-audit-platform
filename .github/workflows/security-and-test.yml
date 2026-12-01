@@ -173,11 +173,26 @@ jobs:
         with:
           enable-cache: true
 
-      - name: Install hash-locked pytest
-        run: make install-ci-core
+      - name: Install hash-locked pytest, boto3, and moto
+        run: make install-ci-integration
+
+      - name: Install and start AWS Emulator (LTS/latest native .deb)
+        run: |
+          set -euo pipefail
+          curl -fsSLo /tmp/aws-emulator_amd64.deb \
+            "https://downloads.aws.com/aws-emulator/packages/aws-emulator/LTS/latest/aws-emulator_amd64.deb"
+          sudo dpkg -i /tmp/aws-emulator_amd64.deb
+          rm -f /tmp/aws-emulator_amd64.deb
+          /opt/aws-emulator/bin/aws-emulator -v
+          make emulator-start
+          make emulator-health
 
       - name: Run Unit, Integration, and Repo Smoke tests
         run: make test
+
+      - name: Stop AWS Emulator
+        if: always()
+        run: make emulator-stop
 
   promptfoo-evals:
     name: Promptfoo Guardrail Evals

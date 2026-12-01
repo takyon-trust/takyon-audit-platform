@@ -41,7 +41,7 @@ This file defines non-negotiable engineering, security, and sovereignty contract
   - Branch names must use Conventional Commits prefixes (`feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert/<lowercase-slug>`).
   - Every commit and PR title must follow Conventional Commits and link a valid Takyon Trust monday.com ticket URL (boards `18441854782` or `18441855983`) in the PR description with matching ticket ID in the PR title.
   - Prefer focused **per-subitem PRs**; squash-merge to `main` only after all 5 required CI checks pass (`PR Baseline Check`, `SAST & SCA`, `SBOM (CycloneDX & SPDX)`, `Unit, Integration & Smoke Tests`, `Promptfoo Guardrail Evals`).
-- **Unified Local & CI Execution:** Run canonical commands via the root `Makefile` (`make lint`, `make test`, `make cfn-lint`, `make cfn-guard`, `make checkov`, `make evals`, `make verify`) once scaffolded so local verification matches CI identically.
+- **Unified Local & CI Execution:** Run canonical commands via the root `Makefile` (`make lint`, `make emulator-start`, `make test`, `make emulator-stop`, `make cfn-lint`, `make cfn-guard`, `make checkov`, `make evals`, `make verify`) so local verification matches CI identically. Level 2 integration tests run against the official **AWS Emulator** (`127.0.0.1:9297`, isolated account `000000000000`, TLS verified) with `moto` as a fallback for `501 Not Implemented` compliance APIs.
 
 ## 4. MCP Tools, Skills & Canonical References
 
@@ -53,4 +53,4 @@ This file defines non-negotiable engineering, security, and sovereignty contract
   - MVP Implementation Specification: [docs/ANTIGRAVITY_MVP_SPEC.md](docs/ANTIGRAVITY_MVP_SPEC.md)
   - Control Mapping Schema & 36 Starter Checks: [docs/architecture/control-mapping-schema.md](docs/architecture/control-mapping-schema.md)
   - Local AI-Assisted Dev Setup: [docs/ai-assisted-dev.md](docs/ai-assisted-dev.md)
-- **Domain Skills (`.agents/skills/`):** Prefer vendored official AWS (`aws/agent-toolkit-for-aws`, including FinOps skills `aws-billing-and-cost-management`, `estimating-aws-workload-costs`, `agents-optimize`, `cost-regression-check`) and Promptfoo (`promptfoo/promptfoo`) skills alongside Takyon's custom `takyon-regulatory-mapping` and `takyon-pr-delivery` skills.
+- **Domain Skills (`.agents/skills/`):** Prefer vendored official AWS (`aws/agent-toolkit-for-aws`, including `aws-emulator` and FinOps skills `aws-billing-and-cost-management`, `estimating-aws-workload-costs`, `agents-optimize`, `cost-regression-check`) and Promptfoo (`promptfoo/promptfoo`) skills alongside Takyon's custom `takyon-regulatory-mapping` and `takyon-pr-delivery` skills.
