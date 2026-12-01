@@ -105,6 +105,8 @@ jobs:
         with:
           fail-on-severity: high
           deny-licenses: GPL-2.0, GPL-3.0, AGPL-3.0
+          # GHSA-wj6h-64fc-37mp (ecdsa P-256 Minerva timing): upstream wontfix; transitive dep of offline CI-only checkov
+          allow-ghsas: GHSA-wj6h-64fc-37mp
 
   sbom-validation:
     name: SBOM (CycloneDX & SPDX)

@@ -39,7 +39,7 @@ Every pull request into `main` runs 100% free, open-source, and GitHub-native ga
 - **SAST & IaC (`.github/workflows/security-and-test.yml`):** GitHub CodeQL (`actions`, `python`), Trivy (`vuln,misconfig,secret` across code/CloudFormation/Terraform), Checkov (CloudFormation & Terraform), AWS `cfn-lint` (`ap-southeast-1`), AWS `cfn-guard` (`infra/guard/takyon-security.guard`), and Ruff Bandit rules (`E,F,S`).
 - **SCA:** GitHub Dependency Review Action (`high` severity + GPL/AGPL license deny), Trivy FS vulnerability scan, and Dependabot alerts/updates.
 - **CycloneDX & SPDX SBOM + Signing:** Anchore Syft generates both `sbom.cdx.json` and `sbom.spdx.json`, validated on every PR and cryptographically signed via keyless OIDC (`actions/attest-sbom`) on every release.
-- **Testing & AI Guardrails:** `pytest` across `tests/unit`, `tests/integration`, `tests/smoke`, and `tests/e2e`, plus Promptfoo compliance guardrail evaluations (`evals/promptfooconfig.yaml`).
+- **Testing & AI Guardrails:** `pytest` across `tests/unit`, `tests/integration`, `tests/smoke`, and `tests/e2e`, plus Promptfoo compliance guardrail evaluations (`tests/evals/promptfooconfig.yaml`).
 - **Post-Deploy DAST & Live Verification (`.github/workflows/post-deploy-verification.yml`):** OWASP ZAP Baseline DAST scan plus live Smoke & E2E checks against `STAGING_URL` (and runnable on-demand with `run_self_test=true`).
 
 ## AI-Assisted Development & Architecture Context

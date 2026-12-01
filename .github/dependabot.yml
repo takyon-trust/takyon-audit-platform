@@ -28,7 +28,7 @@ updates:
     open-pull-requests-limit: 5
 
   - package-ecosystem: "npm"
-    directory: "/evals"
+    directory: "/tests/evals"
     schedule:
       interval: "weekly"
     versioning-strategy: "increase"

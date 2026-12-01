@@ -1,6 +1,0 @@
-# Takyon Trust — Control Plane & CB Auditor Portal Rules (`control-plane/AGENTS.md`)
-
-- **Single-Tenant Customer-Account Hosting (`ap-southeast-1`):** The Control Plane API (`control-plane/api/`), web UI (`control-plane/web/`), and read-only Certification Body (CB) Auditor Portal deploy inside each customer's own AWS account with support for customer-supplied KMS keys (`ExistingKmsKeyArn`), IAM roles (`ExistingExecutionRoleArn`), permissions boundaries (`PermissionsBoundaryArn`), and private VPC networking (`VpcId`, `PrivateSubnetIds`, `SecurityGroupIds`).
-- **Sanitized-Summary-Only Storage & APIs:** Ingest, store, and serve only sanitized control evaluation summaries, SHA-256 evidence digests, S3 Vault URI references, regulatory cross-maps, and CAR attestation states—never raw secrets, KMS material, or unredacted customer PII/NRIC.
-- **CB Auditor Portal Least Privilege:** Auditor links must be strictly read-only, time-bound, authenticated, and auditable, enabling independent SHA-256 verification of Stage 1/2 evidence packets and Corrective Action Request (CAR) sign-off without exposing underlying customer credentials.
-- **Security Verification:** All API/web endpoints must enforce TLS 1.2+, strict CORS/CSP headers, and pass OWASP ZAP DAST (`post-deploy-verification.yml`), Playwright E2E, and `make verify` checks prior to release.

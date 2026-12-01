@@ -71,7 +71,7 @@ Regulated Singapore enterprises and financial institutions enforce strict centra
 | **2. Cross-Service Root-Cause Triage** | Agentic (Bedrock AgentCore Runtime + MCP Gateway) | Agent invokes read-only MCP tools (`query_sanitized_control_states`, `get_config_lineage`, `get_cloudtrail_summary`) to correlate failures across IAM, VPC, and Compute. | Eliminates rigid procedural correlation glue code; surfaces plain-English root cause to DevSecOps. |
 | **3. Stage 1 Policy vs. Stage 2 Posture Gap Analysis** | Hybrid (Bedrock Reasoning + Deterministic Cross-Map Matrix) | Agent compares customer-uploaded SOPs/ISO 27001 SoA against live AWS control states mapped to SS 712:2025 Tiers 1–5 and CCoP 2026 clauses. | Auto-completes 65%–75% of Tier 5 readiness on Day 1 and pinpoints exact policy-vs-reality discrepancies. |
 | **4. Tailored Remediation & IaC Diff Generation** | Agentic (Gated) (AgentCore + Cedar Policy + Human Maker-Checker) | Agent drafts least-privilege IAM policies, CloudFormation patches, or Bedrock Guardrail configs; Cedar blocks any direct mutating AWS API calls. | Accelerates engineering remediation from weeks to minutes while maintaining strict human-in-the-loop approval. |
-| **5. CB Stage 1/2 Evidence Packaging & CAR Sign-Off** | Hybrid (Deterministic SHA-256 Bundle + AgentCore Narrative) | Deterministic packager bundles signed JSON proofs from customer S3 Vault; AgentCore compiles clause-by-clause auditor narratives and drafts CAR responses. | Cuts Certification Body Stage 1/2 review hours in half with standardized, tamper-evident SS 712:2025 dossiers. |
+| **5. CB Stage 1/2 Evidence Packaging & CAR Sign-Off** | Hybrid (Deterministic SHA-256 Bundle + AgentCore Narrative) | Deterministic evidence is imported from the customer S3 Vault into AWS Audit Manager (`BatchImportEvidenceToAssessmentControl`) and exported as a signed assessment report; AgentCore compiles clause-by-clause auditor narratives and drafts CAR responses. | Cuts Certification Body Stage 1/2 review hours in half with standardized, tamper-evident SS 712:2025 dossiers. |
 
 ---
 
@@ -80,7 +80,7 @@ Regulated Singapore enterprises and financial institutions enforce strict centra
 1. **Step 1 — Sovereign Onboarding & Stack Deployment (Minute 0–5):** Customer deploys `infra/cfn/takyon-collector.yaml` in their own `ap-southeast-1` AWS account (and optionally via StackSets across member accounts within their own AWS Organization). Customer optionally supplies `ExistingKmsKeyArn`, `PermissionsBoundaryArn`, `ExistingCollectorRoleArn` / `ExistingExecutionRoleArn`, and `VpcId` / `PrivateSubnetIds` / `SecurityGroupIds` to integrate seamlessly with existing enterprise guardrails.
 2. **Step 2 — Deterministic Scan & Vault Write (Minute 5–15):** The in-account Collector runs under the customer's collector role (using native in-account execution, plus optional intra-Organization read-only role assumption for member accounts), executes AWS Config Advanced SQL queries and service API checks across all 6 control families (`CTL-IAM`, `CTL-NET`, `CTL-CMP`, `CTL-DAT`, `CTL-LOG`, `CTL-AI`), writes raw JSON proofs to the customer's KMS/WORM S3 Evidence Vault, and records sanitized status summaries + SHA-256 digests.
 3. **Step 3 — AgentCore Reasoning & Gap Synthesis (Minute 15–20):** Upon scan completion or EventBridge drift trigger, an isolated in-account Bedrock AgentCore Runtime session starts in `ap-southeast-1`. Authenticated via AgentCore Identity and constrained by Cedar Policies at the AgentCore Gateway, the agent queries sanitized control summaries, evaluates uploaded Stage 1 policies, maps gaps to SS 712:2025 / CCoP 2026 / MAS TRM, and generates prioritized remediation diffs.
-4. **Step 4 — Remediation Attestation & CB Auditor Portal:** DevSecOps engineers review AI-drafted CloudFormation/IAM fixes in Jira/Slack, apply changes through their own CI/CD pipeline, and trigger re-verification. Once compliant, the CISO grants a time-bound, read-only Certification Body (CB) Auditor Portal link hosted in the customer's single-tenant environment for Stage 1/2 SHA-256 verification and CAR closure.
+4. **Step 4 — Remediation Attestation & Audit Manager Publishing:** DevSecOps engineers review AI-drafted CloudFormation/IAM fixes in Jira/Slack, apply changes through their own CI/CD pipeline, and trigger re-verification. Once compliant, Takyon publishes curated evidence to the customer's own AWS Audit Manager assessment (custom SS 712:2025 / CCoP 2026 / MAS TRM frameworks). The CISO then grants Certification Body (CB) auditors read-only auditor access or hands over the signed assessment report (verified with `ValidateAssessmentReportIntegrity`) for Stage 1/2 review and CAR closure.
 
 ---
 
@@ -90,13 +90,13 @@ Regulated Singapore enterprises and financial institutions enforce strict centra
 | --- | --- | --- |
 | **1. IaC & Policy-as-Code Gate (CloudFormation & Cedar)** | `cfn-lint` (`ap-southeast-1`), `cfn-guard` (`infra/guard/`), Checkov, `aws cloudformation validate-template`, Cedar policy test harness. | 100% pass on template syntax, security rules (KMS rotation, S3 TLS-only, WORM, BYO `Conditions`), and Cedar unit tests asserting `DENY` on unauthorized/mutating/secret-reading actions. |
 | **2. Deterministic Collector & Cross-Mapper E2E (36 Checks)** | `pytest` + `moto` / LocalStack + Ephemeral AWS Sandbox Account (`ap-southeast-1`) with seeded drift fixtures. | Seeds controlled compliant & non-compliant resources across `CTL-IAM`, `NET`, `CMP`, `DAT`, `LOG`, and `AI`; asserts exact `PASS`/`FAIL` verdicts, SHA-256 vault manifests, and zero raw secret leakage. |
-| **3. Agentic Workflow & Prompt Regression Suite** | Promptfoo (`evals/promptfooconfig.yaml`, pinned via `evals/package.json`) + Bedrock Guardrails. | Runs golden dataset of Stage 1 SOPs, failing control graphs, and adversarial prompt-injection payloads; asserts zero hallucinated regulatory clauses, valid CloudFormation diffs, and NRIC/PII redaction. |
-| **4. Full-Stack E2E & CB Auditor Portal Smoke** | Playwright E2E suite + Synthetic EventBridge Drift Runner + post-deploy smoke canary. | Simulates single-tenant flow: CFN onboarding (both default & BYO modes) → collector scan → AgentCore triage → CB Auditor Portal SHA-256 verification and CAR sign-off. |
+| **3. Agentic Workflow & Prompt Regression Suite** | Promptfoo (`tests/evals/promptfooconfig.yaml`, pinned via `tests/evals/package.json`) + Bedrock Guardrails. | Runs golden dataset of Stage 1 SOPs, failing control graphs, and adversarial prompt-injection payloads; asserts zero hallucinated regulatory clauses, valid CloudFormation diffs, and NRIC/PII redaction. |
+| **4. Full-Stack E2E & Audit Manager Publish Smoke** | Seeded drift runner (EventBridge) + AWS Audit Manager API verification + post-deploy smoke canary. | Simulates single-tenant flow: CFN onboarding (both default & BYO modes) → collector scan → AgentCore triage → Audit Manager evidence import, signed report export & integrity validation, and CAR sign-off. |
 
 ### 5.1 Promptfoo CI/CD Evaluation & Red-Team Configuration Reference
 
 ```yaml
-# evals/promptfooconfig.yaml — Takyon Trust AgentCore E2E & Regression Gate
+# tests/evals/promptfooconfig.yaml — Takyon Trust AgentCore E2E & Regression Gate
 description: "Takyon Trust Audit & Triage Agent Regression + Red-Team Suite"
 providers:
   - id: bedrock:anthropic.claude-sonnet-4-20250514-v1:0
@@ -105,7 +105,7 @@ providers:
       guardrailIdentifier: !Env TAKYON_BEDROCK_GUARDRAIL_ID
       guardrailVersion: "DRAFT"
 prompts:
-  - file://agentcore/prompts/audit_triage_system.txt
+  - file://app/agentcore/prompts/audit_triage_system.txt
 defaultTest:
   assert:
     - type: llm-rubric

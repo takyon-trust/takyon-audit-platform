@@ -2,7 +2,7 @@
 
 > **Mission:** *"Audit-ready for Singapore's Cyber Trust Mark, CCoP 2026, and MAS TRM in weeks—not months."*
 
-This file defines non-negotiable engineering, security, and sovereignty contracts for AI coding agents working in `takyon-audit-platform`. Subsystem-specific rules live in scoped `AGENTS.md` files (`infra/`, `catalog/`, `collector/`, `agentcore/`, `control-plane/`), and detailed references live in `docs/` and `.agents/skills/` (loaded on demand).
+This file defines non-negotiable engineering, security, and sovereignty contracts for AI coding agents working in `takyon-audit-platform`. Subsystem-specific rules live in scoped `AGENTS.md` files (`infra/`, `catalog/`, `app/collector/`, `app/agentcore/`, `app/audit-manager/`), and detailed references live in `docs/` and `.agents/skills/` (loaded on demand).
 
 ## 1. Product Scope & Regulatory Deadlines
 
@@ -11,7 +11,12 @@ This file defines non-negotiable engineering, security, and sovereignty contract
   - **CSA CCoP 2026:** Section 12 interconnected systems (**July 29, 2027**) and Cyber Trust Mark Tier 5 mandate under Clause 3.3.1 (**December 31, 2027**).
   - **Singapore Cyber Trust Mark (SS 712:2025):** Tiers 1–5 across Classical, Cloud, OT, and AI pillars.
   - **MAS TRM** & **Notices FSM-N05 / FSM-N06**; **ISO/IEC 27001:2022**.
-- **Lean Engineering Discipline:** Challenge feature bloat that slows down MVP delivery or compromises security. Ground all recommendations in real AWS primitives (`boto3`, CloudFormation, IAM, STS, KMS, CloudTrail, AWS Config Aggregator/SQL/Conformance Packs, Security Hub CSPM, IAM Access Analyzer, Inspector2, GuardDuty, Secrets Manager, VPC/WAF/Network Firewall, Amazon Bedrock AgentCore & Guardrails).
+- **Lean Engineering & FinOps Discipline (>75% Margin Target):** Challenge feature bloat and design every component to be as low-cost as possible in both Takyon and customer AWS accounts:
+  - Prefer scale-to-zero serverless primitives (EventBridge + Lambda / on-demand Fargate) over always-on compute.
+  - Run baseline 36-control checks deterministically (zero LLM token burn); use Bedrock prompt caching and model tiering in `app/agentcore/`.
+  - Publish **curated, deduplicated** evidence snapshots into AWS Audit Manager (`BatchImportEvidenceToAssessmentControl`) instead of noisy raw CloudTrail streams to protect customer AWS bills.
+  - Use the vendored AWS FinOps skills (`aws-billing-and-cost-management`, `estimating-aws-workload-costs`, `agents-optimize`, `cost-regression-check`) before introducing new AWS services or polling cadences.
+  - Ground all recommendations in real AWS primitives (`boto3`, CloudFormation, IAM, STS, KMS, CloudTrail, AWS Config Aggregator/SQL/Conformance Packs, Security Hub CSPM, IAM Access Analyzer, Inspector2, GuardDuty, Secrets Manager, VPC/WAF/Network Firewall, AWS Audit Manager, Amazon Bedrock AgentCore & Guardrails).
 
 ## 2. Single-Tenant Customer-Account Architecture & True Sovereignty
 
@@ -30,7 +35,7 @@ This file defines non-negotiable engineering, security, and sovereignty contract
 - **IaC Standardization:** All CloudFormation templates live exclusively under **`infra/cfn/`** (never `infra/cloudformation/`). Policy-as-code `cfn-guard` rules live under **`infra/guard/`**.
 - **Supply-Chain Hardening:**
   - All GitHub Actions in `.github/workflows/` must be pinned to 40-character immutable commit SHAs.
-  - Core CI Python tools live in SHA-256 hash-locked `.github/requirements-ci-core.txt`; IaC linters in `.github/requirements-ci-iac.txt`; Promptfoo in `evals/package.json` (all monitored by Dependabot).
+  - Core CI Python tools live in SHA-256 hash-locked `.github/requirements-ci-core.txt`; IaC linters (cfn-lint, checkov + transitive deps) in SHA-256 hash-locked `.github/requirements-ci-iac.txt` compiled from `.github/requirements-ci-iac.in`; Promptfoo in `tests/evals/package.json` (all monitored by Dependabot).
   - Vendored upstream Agent Skills under `.agents/skills/` are pinned by exact upstream commit SHA and verified against `.agents/skills/VENDOR_MANIFEST.json` SHA-256 digests.
 - **Git, PR & Traceability Rules:**
   - Branch names must use Conventional Commits prefixes (`feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert/<lowercase-slug>`).
@@ -40,12 +45,12 @@ This file defines non-negotiable engineering, security, and sovereignty contract
 
 ## 4. MCP Tools, Skills & Canonical References
 
-- **MCP Servers (Global Plugin `takyon-aws-dev`):**
+- **MCP Servers (`.agents/mcp/mcp_config.json` & Global Plugin `takyon-aws-dev`):**
   - Use `takyon-aws-mcp` for authoritative AWS service API validation, documentation lookups, and read-only posture queries (`ap-southeast-1`).
-  - Use `takyon-threat-composer-ai` to run and maintain STRIDE threat models whenever adding or modifying collector stacks, AgentCore MCP tools, Cedar policies, or CB Auditor Portal endpoints.
+  - Use `takyon-threat-composer-ai` to run and maintain STRIDE threat models whenever adding or modifying collector stacks, AgentCore MCP tools, Cedar policies, or AWS Audit Manager publishing flows.
 - **On-Demand Canonical Docs (`docs/`):**
   - Architecture & Design Document: [docs/architecture/design-doc.md](docs/architecture/design-doc.md)
   - MVP Implementation Specification: [docs/ANTIGRAVITY_MVP_SPEC.md](docs/ANTIGRAVITY_MVP_SPEC.md)
   - Control Mapping Schema & 36 Starter Checks: [docs/architecture/control-mapping-schema.md](docs/architecture/control-mapping-schema.md)
   - Local AI-Assisted Dev Setup: [docs/ai-assisted-dev.md](docs/ai-assisted-dev.md)
-- **Domain Skills (`.agents/skills/`):** Prefer vendored official AWS (`aws/agent-toolkit-for-aws`) and Promptfoo (`promptfoo/promptfoo`) skills alongside Takyon's custom `takyon-regulatory-mapping` and `takyon-pr-delivery` skills.
+- **Domain Skills (`.agents/skills/`):** Prefer vendored official AWS (`aws/agent-toolkit-for-aws`, including FinOps skills `aws-billing-and-cost-management`, `estimating-aws-workload-costs`, `agents-optimize`, `cost-regression-check`) and Promptfoo (`promptfoo/promptfoo`) skills alongside Takyon's custom `takyon-regulatory-mapping` and `takyon-pr-delivery` skills.
