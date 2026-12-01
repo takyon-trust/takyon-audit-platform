@@ -1,4 +1,0 @@
-# Direct pinned IaC security & linting tools (compiled into requirements-ci-iac.txt with SHA-256 hashes)
-# Recompile: uv pip compile .github/requirements-ci-iac.in --generate-hashes --python-version 3.12 --python-platform x86_64-manylinux_2_28 --no-header -o .github/requirements-ci-iac.txt
-cfn-lint==1.61.0
-checkov==3.4.11

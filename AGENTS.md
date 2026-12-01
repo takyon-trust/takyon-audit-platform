@@ -35,7 +35,7 @@ This file defines non-negotiable engineering, security, and sovereignty contract
 - **IaC Standardization:** All CloudFormation templates live exclusively under **`infra/cfn/`** (never `infra/cloudformation/`). Policy-as-code `cfn-guard` rules live under **`infra/guard/`**.
 - **Supply-Chain Hardening:**
   - All GitHub Actions in `.github/workflows/` must be pinned to 40-character immutable commit SHAs.
-  - Core CI Python tools live in SHA-256 hash-locked `.github/requirements-ci-core.txt`; IaC linters (cfn-lint, checkov + transitive deps) in SHA-256 hash-locked `.github/requirements-ci-iac.txt` compiled from `.github/requirements-ci-iac.in`; Promptfoo in `tests/evals/package.json` (all monitored by Dependabot).
+  - Python runtime and CI dependencies live in `pyproject.toml` (`[project.dependencies]` + `[dependency-groups]`) and are universally SHA-256 hash-locked in `uv.lock`; Checkov runs isolated via pinned `uvx` (`Makefile`); Promptfoo lives in `tests/evals/package.json` (all monitored by Dependabot).
   - Vendored upstream Agent Skills under `.agents/skills/` are pinned by exact upstream commit SHA and verified against `.agents/skills/VENDOR_MANIFEST.json` SHA-256 digests.
 - **Git, PR & Traceability Rules:**
   - Branch names must use Conventional Commits prefixes (`feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert/<lowercase-slug>`).
