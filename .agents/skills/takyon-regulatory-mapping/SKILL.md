@@ -2,7 +2,7 @@
 name: takyon-regulatory-mapping
 description: >-
   Use this skill when authoring, updating, or cross-mapping Takyon Trust control definitions
-  (catalog/), AWS deterministic check runners (collector/), or Certification Body (CB) Stage 1/2
+  (catalog/), AWS deterministic check runners (app/collector/), or Certification Body (CB) Stage 1/2
   evidence narratives against Singapore Cyber Trust Mark (SS 712:2025 Tiers 1-5 & Classical/Cloud/OT/AI
   pillars), CSA CCoP 2026 (Section 12 & Clause 3.3.1), MAS TRM / Notices FSM-N05 & FSM-N06, and
   ISO/IEC 27001:2022.

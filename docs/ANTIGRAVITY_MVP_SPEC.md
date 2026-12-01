@@ -50,7 +50,7 @@
      - `VpcId`, `PrivateSubnetIds`, `SecurityGroupIds`: attaches workloads to the customer's existing private subnets, security groups, and PrivateLink VPC endpoints.
    - Provisions a customer-owned **S3 Evidence Vault** encrypted with KMS CMK (annual auto-rotation when created), `aws:SecureTransport: false` denied, S3 Block Public Access enabled, and S3 Object Lock (WORM) configured.
    - Deploys a starter **AWS Config Conformance Pack** (`infra/cfn/takyon-conformance-pack.yaml`) and optionally attaches to the customer's **AWS Config Organization Aggregator**.
-2. **Deterministic Collector Engine (`collector/`):**
+2. **Deterministic Collector Engine (`app/collector/`):**
    - Executes read-only deterministic checks inside the customer's account across all **6 Core Control Families** (`CTL-IAM`, `CTL-NET`, `CTL-CMP`, `CTL-DAT`, `CTL-LOG`, `CTL-AI`) using AWS Config Advanced SQL queries, Security Hub CSPM, IAM Access Analyzer, Inspector2, GuardDuty, CloudTrail, and read-only `boto3` APIs.
    - Writes raw JSON snapshots and proofs directly to the customer's S3 Evidence Vault with SHA-256 checksums.
 
@@ -61,11 +61,11 @@
 
 ### Layer 2: Governed Amazon Bedrock AgentCore Reasoning & Audit Plane (`ap-southeast-1`)
 
-1. **AgentCore Runtime (`agentcore/runtime/`):** Runs isolated in-account microVM sessions for:
+1. **AgentCore Runtime (`app/agentcore/runtime/`):** Runs isolated in-account microVM sessions for:
    - **Cross-Service Root-Cause Triage:** Correlates related failures across IAM, Network, Compute, Data, Logging, and AI controls.
    - **Stage 1 Policy vs. Stage 2 Posture Gap Analysis:** Compares customer-uploaded SOPs / ISO 27001 SoA against live AWS control states to auto-complete overlapping SS 712:2025 / CCoP 2026 controls and isolate gaps.
    - **Remediation & CAR Composer:** Drafts tailored CloudFormation / IAM least-privilege diffs, CISO executive summaries, and Certification Body (CB) Corrective Action Request (CAR) responses.
-2. **AgentCore Gateway + Cedar Policy Engine (`agentcore/gateway/`, `agentcore/policies/`):**
+2. **AgentCore Gateway + Cedar Policy Engine (`app/agentcore/gateway/`, `app/agentcore/policies/`):**
    - Exposes backend actions as governed **MCP tools** (`query_sanitized_control_states`, `get_regulatory_cross_mapping`, `analyze_stage1_policy_document`, `draft_cfn_remediation_diff`, `compile_cb_evidence_narrative`).
    - Enforces external **Cedar Policies** before every tool call to guarantee account-scoped isolation, `ap-southeast-1` region lock, and a hard `forbid` on any mutating AWS action or raw secret access.
 3. **AgentCore Identity & Bedrock Guardrails:**
@@ -121,8 +121,8 @@
 
 1. **Level 1 — Unit & Policy Tests (`tests/unit/`, `tests/cedar_policy_tests/`):** Pure functional tests of 36 `TKY-*` rules, zero-egress sanitizer, SHA-256 hashing, and Cedar policy `DENY` assertions (`<30s`).
 2. **Level 2 — Integration Tests (`tests/integration/`):** `pytest` + `moto` / LocalStack validating in-account execution, BYO KMS/IAM/VPC CloudFormation conditions, S3 Vault writes, Config SQL queries, and MCP tool contracts.
-3. **Level 3 — Promptfoo Agentic & Red-Team Evals (`evals/promptfooconfig.yaml`):** Prompt injection, jailbreak, NRIC/FIN leak prevention, zero hallucinated clauses, valid CloudFormation diff syntax.
-4. **Level 4 — Full-Stack E2E Tests (`tests/e2e/`):** Ephemeral `ap-southeast-1` sandbox account with seeded drift fixtures across all 6 families + Playwright CB Auditor Portal verification.
+3. **Level 3 — Promptfoo Agentic & Red-Team Evals (`tests/evals/promptfooconfig.yaml`):** Prompt injection, jailbreak, NRIC/FIN leak prevention, zero hallucinated clauses, valid CloudFormation diff syntax.
+4. **Level 4 — Full-Stack E2E Tests (`tests/e2e/`):** Ephemeral `ap-southeast-1` sandbox account with seeded drift fixtures across all 6 families + AWS Audit Manager assessment publish, `CreateAssessmentReport`, and `ValidateAssessmentReportIntegrity` verification.
 5. **Level 5 — Post-Deploy Smoke & Canary (`tests/smoke/`):** Liveness, TLS, Guardrail ping, OIDC token check, and 1-control canary verification.
 
 ---
@@ -139,6 +139,7 @@ takyon-audit-platform/
 ├── .github/
 │   ├── dependabot.yml
 │   ├── requirements-ci-core.txt
+│   ├── requirements-ci-iac.in
 │   ├── requirements-ci-iac.txt
 │   └── workflows/
 │       ├── pr-checks.yml
@@ -162,29 +163,28 @@ takyon-audit-platform/
 ├── catalog/
 │   ├── AGENTS.md
 │   └── mappings/
-├── collector/
-│   ├── AGENTS.md
-│   └── src/
-│       └── runners/
-├── agentcore/
-│   ├── AGENTS.md
-│   ├── gateway/
-│   ├── policies/
-│   ├── runtime/
-│   └── prompts/
-├── packager/
-├── control-plane/
-│   ├── AGENTS.md
-│   ├── api/
-│   └── web/
-├── evals/
-│   ├── package.json
-│   └── promptfooconfig.yaml
+├── app/
+│   ├── collector/
+│   │   ├── AGENTS.md
+│   │   └── src/
+│   │       └── runners/
+│   ├── agentcore/
+│   │   ├── AGENTS.md
+│   │   ├── gateway/
+│   │   ├── policies/
+│   │   ├── runtime/
+│   │   └── prompts/
+│   └── audit-manager/
+│       ├── AGENTS.md
+│       └── src/
 └── tests/
     ├── unit/
     ├── integration/
     ├── e2e/
     ├── smoke/
     ├── cedar_policy_tests/
-    └── fixtures/
+    ├── fixtures/
+    └── evals/
+        ├── package.json
+        └── promptfooconfig.yaml
 ```

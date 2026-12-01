@@ -67,7 +67,7 @@ Every check in `catalog/` is authored as a versioned YAML/JSON specification so 
 
 ## 2. Sanitized Control Evaluation Result Schema (Zero-Egress Payload)
 
-All raw proofs stay inside the customer's KMS-encrypted, WORM S3 Evidence Vault. Only sanitized control evaluation summaries are surfaced to the reasoning engine and CB Auditor Portal:
+All raw proofs stay inside the customer's KMS-encrypted, WORM S3 Evidence Vault. Only sanitized control evaluation summaries are surfaced to the reasoning engine and AWS Audit Manager (the CB auditor review surface):
 
 ```json
 {

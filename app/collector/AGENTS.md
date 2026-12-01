@@ -1,7 +1,7 @@
-# Takyon Trust — Deterministic Collector Rules (`collector/AGENTS.md`)
+# Takyon Trust — Deterministic Collector Rules (`app/collector/AGENTS.md`)
 
 - **Single-Tenant In-Customer-Account Execution (`ap-southeast-1`):** The collector deploys and executes inside each customer's own AWS account using either the stack-provisioned least-privilege role or the customer's BYO `ExistingCollectorRoleArn`. Do not design or require a shared multi-tenant Takyon SaaS collector account. Optional multi-account scans run strictly within the customer's own AWS Organization via StackSets / customer-internal read-only roles.
-- **Strict Read-Only AWS Telemetry:** Runners under `collector/src/runners/` (`ctl_iam.py`, `ctl_net.py`, `ctl_cmp.py`, `ctl_dat.py`, `ctl_log.py`, `ctl_ai.py`) may invoke only read-only AWS APIs (`boto3`, AWS Config Aggregator/SQL, Security Hub CSPM, IAM Access Analyzer, Inspector2, GuardDuty, CloudTrail, KMS metadata, Secrets Manager metadata—never `GetSecretValue`).
+- **Strict Read-Only AWS Telemetry:** Runners under `app/collector/src/runners/` (`ctl_iam.py`, `ctl_net.py`, `ctl_cmp.py`, `ctl_dat.py`, `ctl_log.py`, `ctl_ai.py`) may invoke only read-only AWS APIs (`boto3`, AWS Config Aggregator/SQL, Security Hub CSPM, IAM Access Analyzer, Inspector2, GuardDuty, CloudTrail, KMS metadata, Secrets Manager metadata—never `GetSecretValue`).
 - **Customer-Owned S3 Evidence Vault & Zero Egress:**
   - Write full raw JSON snapshots directly to the customer's KMS-encrypted, Object-Locked (WORM) S3 bucket in `ap-southeast-1` with SHA-256 payload digests.
   - Sanitized evaluation records emitted to the in-account reasoning/audit plane must strip all secret values, KMS key material, full IAM policy JSONs, private IP topologies, and PII/NRIC.

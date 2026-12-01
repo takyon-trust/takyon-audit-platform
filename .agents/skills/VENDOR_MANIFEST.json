@@ -33,6 +33,18 @@
         ".agents/skills/agents-harden/references/limits.md": "8e7b9e8384feede75944261d5d30ff494de906d1bef20d22ce2ce9817f486415"
       }
     },
+    "agents-optimize": {
+      "upstream_repo": "aws/agent-toolkit-for-aws",
+      "commit_sha": "a2ba262c1a05b69c0bc3c77ccd86b10f083079d0",
+      "upstream_path": "plugins/aws-agents/skills/agents-optimize",
+      "license": "Apache-2.0",
+      "files": {
+        ".agents/skills/agents-optimize/SKILL.md": "91c53dbdd334010a45b71cd832d6ca5bb829088cd6e26b9de39c32b9640254d6",
+        ".agents/skills/agents-optimize/references/cost.md": "236fbdcd57b2413b659720291fb7cd76aeb31efcea2dbc3af1ac8704e0f7b258",
+        ".agents/skills/agents-optimize/references/evals.md": "b56607eac06e5532f9b9271b1965a182635e7b37476f65460a1106b3f3522ea3",
+        ".agents/skills/agents-optimize/references/observability.md": "d80442328d66f251ebd69cd9cd8fbad61e18a5f4db30ecf23b825efd22cf44b6"
+      }
+    },
     "amazon-bedrock": {
       "upstream_repo": "aws/agent-toolkit-for-aws",
       "commit_sha": "a2ba262c1a05b69c0bc3c77ccd86b10f083079d0",
@@ -87,6 +99,30 @@
         ".agents/skills/amazon-bedrock/references/sdk-converse-api-python.md": "0d7831e10e9d3ec10be501a040c2515d84b81ca4ae83f2b2acf2d0227bf92f0b",
         ".agents/skills/amazon-bedrock/references/sdk-converse-api-typescript.md": "ea211c128f2866da371d08fc4fdae17f8749b746af9d2f92f78d20146e8756b3",
         ".agents/skills/amazon-bedrock/scripts/fetch_bedrock_agent.py": "0c0066a623551395dfaa9d9092ffa75659452a3d833792275c68310887049c10"
+      }
+    },
+    "aws-billing-and-cost-management": {
+      "upstream_repo": "aws/agent-toolkit-for-aws",
+      "commit_sha": "a2ba262c1a05b69c0bc3c77ccd86b10f083079d0",
+      "upstream_path": "skills/core-skills/aws-billing-and-cost-management",
+      "license": "Apache-2.0",
+      "files": {
+        ".agents/skills/aws-billing-and-cost-management/SKILL.md": "a7efc13b2aba115175f024036ec25fe31529cba744b790074de07a07eca937d0",
+        ".agents/skills/aws-billing-and-cost-management/references/budgets.md": "357d1ffc4bdbc3815b411d430e1dee80b724b921d4fc9b083be99e23074acee3",
+        ".agents/skills/aws-billing-and-cost-management/references/cost-audit.md": "43f4114a18fb8770d66827369452d335e8eea88bbcf8b1898655d0e4dc926077",
+        ".agents/skills/aws-billing-and-cost-management/references/cost-explorer.md": "b6439c6f3e2d68c0cd6829dfb236584a496ed2fd4f62adc4a0d0f830a173021f",
+        ".agents/skills/aws-billing-and-cost-management/references/cost-optimization-hub.md": "e48cd5e0d70d33d7b3719609df8c5a903d4b92a669080c35aa321d0dcfb642e2",
+        ".agents/skills/aws-billing-and-cost-management/references/cur-athena.md": "2dfd047bb3d1c3c5f74b3eb5f4e4957a9caf7fad006f6fa4de396039a5c20aac",
+        ".agents/skills/aws-billing-and-cost-management/references/deterministic-calculations.md": "bb8d3df2c7beed78bd850f0d36bbe8ac34b66acd7e2d0e99d994932fd8e01c29",
+        ".agents/skills/aws-billing-and-cost-management/references/ebs-optimization.md": "38f2fce216ac3a6ee1801b6a5ffc4f3bdb433cc2df713ede6086a53903cc1ec3",
+        ".agents/skills/aws-billing-and-cost-management/references/ec2-rightsizing.md": "e858689e8a4b483bc10980d3c9b1c2b258b949de1923f526d06b23ce2283c41f",
+        ".agents/skills/aws-billing-and-cost-management/references/free-tier.md": "c68cec87943b9833f42903337f99873213ef866beb959defdd87fbbdcf7dad94",
+        ".agents/skills/aws-billing-and-cost-management/references/lambda-optimization.md": "374eaef74afc14913b96cf367860fdd70bc6fb0d4710dcd23ae7e380f3a9085a",
+        ".agents/skills/aws-billing-and-cost-management/references/pricing-lookup.md": "458b83abd58b4bd33836905c59ffe1f7dd606cb3f050c112d915006faeadc350",
+        ".agents/skills/aws-billing-and-cost-management/references/rds-optimization.md": "cd2f6fddcea40562b23898d1b7219543d728366f52bf977fe3ec8b88779c1450",
+        ".agents/skills/aws-billing-and-cost-management/references/reserved-instances.md": "c4fbb1eabc7e1b763e73a14cc776e8238d7e946e1055c9568be7a45e2637d909",
+        ".agents/skills/aws-billing-and-cost-management/references/savings-plans.md": "2b2f6569bf48a7896f41cbd09db94b2cdf5d38882bb2099e490ed061129ec9e6",
+        ".agents/skills/aws-billing-and-cost-management/references/service-optimization.md": "b21784bd033fe670724eaf35efecc3c5717ca79d463aa24e86d9b2f1af2246fd"
       }
     },
     "aws-cloudformation": {
@@ -206,6 +242,38 @@
         ".agents/skills/aws-well-architected-review/references/risk-assessment.md": "ab64d0aabec0ece30dac18981494cd75296811679be1b350568d56c4e30818ed",
         ".agents/skills/aws-well-architected-review/references/security-considerations.md": "cb30a8924b7874fadfc67a24bc4e2e76bfac11d16c4763a53d984a7f84813f45",
         ".agents/skills/aws-well-architected-review/references/structured-output.md": "43a6145ef8412e7ac234e55e015259ee62f059ca12d3fed4197b73679debc6ca"
+      }
+    },
+    "cost-regression-check": {
+      "upstream_repo": "aws/agent-toolkit-for-aws",
+      "commit_sha": "a2ba262c1a05b69c0bc3c77ccd86b10f083079d0",
+      "upstream_path": "plugins/aws-startup-advisor/skills/cost-regression-check",
+      "license": "Apache-2.0",
+      "files": {
+        ".agents/skills/cost-regression-check/SKILL.md": "4f7433058e560f1a8d7465c4137a5e293d63cf6f02629d70aedf26ddb318a688",
+        ".agents/skills/cost-regression-check/references/ci-placement.md": "7fb7e46a9615b328608f6d555de1d759c639f346525aada72dcbfb04b51e81d5",
+        ".agents/skills/cost-regression-check/references/estimators.md": "6dff268ac22259ceb9f825478703e4b01cfc39ac0bc668169b014c10b42715ab",
+        ".agents/skills/cost-regression-check/references/floor-and-unit.md": "33cdec862632932b1ce34a4e52531903dfa541b633dfa2750d5232abde645c57",
+        ".agents/skills/cost-regression-check/references/thresholds.md": "03471dd4879d10d1ae1c3e5a0d103e612c556b92f8782a077733131e94a59016"
+      }
+    },
+    "estimating-aws-workload-costs": {
+      "upstream_repo": "aws/agent-toolkit-for-aws",
+      "commit_sha": "a2ba262c1a05b69c0bc3c77ccd86b10f083079d0",
+      "upstream_path": "skills/specialized-skills/aws-billing-and-cost-management-skills/estimating-aws-workload-costs",
+      "license": "Apache-2.0",
+      "files": {
+        ".agents/skills/estimating-aws-workload-costs/SKILL.md": "1926b18cbf643ab8113c325fb5362e8b2ce535695b6d2d3cfe33c78028faa795",
+        ".agents/skills/estimating-aws-workload-costs/references/cloudwatch-questions.md": "92e0fbf14d3a7259d3447d193bfec3a017f1b22cc3a657c0ea2d9935d62c79a7",
+        ".agents/skills/estimating-aws-workload-costs/references/genai-must-ask.md": "12a63074b54e14664614184976e90d9178709e12c065080169d7dd10e3c27ef3",
+        ".agents/skills/estimating-aws-workload-costs/references/secondary-costs.md": "1a6b91054729e623dc803a3bf577d08e5a77a27e0659adeac4b4e273168d95da",
+        ".agents/skills/estimating-aws-workload-costs/references/usage-interpretation.md": "b20b7eba7ae5c0389db415d51bc713dcd9be7944614d03dbba5d5c47c3fe7a85",
+        ".agents/skills/estimating-aws-workload-costs/scripts/derive_genai_tokens.py": "9029c72602a66eb11b42de213d30fda191f04e1dc23300ffe9c39b5861a48a89",
+        ".agents/skills/estimating-aws-workload-costs/scripts/enumerate_scutos.py": "dfed282ba104b321b45fab66e90b089fa827d6c9ba4896babd9752aa938f665d",
+        ".agents/skills/estimating-aws-workload-costs/scripts/errors.py": "8fb194e483013c4ab5bfd186b56c656c27db3eb2b20ffc79be203cb50e69e0ca",
+        ".agents/skills/estimating-aws-workload-costs/scripts/price_usage_lines.py": "930cc40d12bbb7489b4cc695cf67e609facefdcb1ad493c96b91b8106149e946",
+        ".agents/skills/estimating-aws-workload-costs/scripts/render_report.py": "95ed53da32cbb6a091c06f9697adb76d5cca3d8cb13f9f7d3d988989f3eb17e6",
+        ".agents/skills/estimating-aws-workload-costs/scripts/validate_usage.py": "1b430a3c58bd399ccf0d7c1ae2baa3300f93d9ce9b9e3d2fe835b6868d1ddf67"
       }
     },
     "promptfoo-evals": {

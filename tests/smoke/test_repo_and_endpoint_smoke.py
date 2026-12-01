@@ -22,9 +22,11 @@ def test_repository_governance_artifacts_present() -> None:
         "docs/architecture/control-mapping-schema.md",
         "infra/AGENTS.md",
         "catalog/AGENTS.md",
-        "collector/AGENTS.md",
-        "agentcore/AGENTS.md",
-        "control-plane/AGENTS.md",
+        "app/collector/AGENTS.md",
+        "app/agentcore/AGENTS.md",
+        "app/audit-manager/AGENTS.md",
+        ".agents/mcp/mcp_config.json",
+        ".agents/mcp/README.md",
         ".github/workflows/pr-checks.yml",
         ".github/workflows/release.yml",
         ".github/workflows/security-and-test.yml",
@@ -32,12 +34,13 @@ def test_repository_governance_artifacts_present() -> None:
         ".github/pull_request_template.md",
         ".github/dependabot.yml",
         ".github/requirements-ci-core.txt",
+        ".github/requirements-ci-iac.in",
         ".github/requirements-ci-iac.txt",
         ".githooks/commit-msg",
         ".githooks/pre-push",
         "infra/guard/takyon-security.guard",
-        "evals/package.json",
-        "evals/promptfooconfig.yaml",
+        "tests/evals/package.json",
+        "tests/evals/promptfooconfig.yaml",
     ]
     for rel_path in required_paths:
         assert (REPO_ROOT / rel_path).is_file(), f"Missing required governance artifact: {rel_path}"
@@ -53,9 +56,9 @@ def test_agents_md_respects_size_budget() -> None:
     for scoped in (
         "infra/AGENTS.md",
         "catalog/AGENTS.md",
-        "collector/AGENTS.md",
-        "agentcore/AGENTS.md",
-        "control-plane/AGENTS.md",
+        "app/collector/AGENTS.md",
+        "app/agentcore/AGENTS.md",
+        "app/audit-manager/AGENTS.md",
     ):
         scoped_size = (REPO_ROOT / scoped).stat().st_size
         assert 0 < scoped_size <= 24_000, f"{scoped} ({scoped_size} bytes) exceeds 24,000-byte cap"

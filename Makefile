@@ -14,8 +14,8 @@ help: ## Show available local & CI/CD targets
 install-ci-core: ## Install SHA-256 hash-locked core Python CI tools (ruff, pytest)
 	python3 -m pip install --require-hashes --only-binary=:all: -r .github/requirements-ci-core.txt
 
-install-ci-iac: ## Install pinned IaC linters (cfn-lint, checkov)
-	python3 -m pip install -r .github/requirements-ci-iac.txt
+install-ci-iac: ## Install SHA-256 hash-locked IaC linters (cfn-lint, checkov + transitive deps)
+	python3 -m pip install --require-hashes --only-binary=:all: -r .github/requirements-ci-iac.txt
 
 lint: ## Run Ruff Python lint & Bandit SAST checks
 	ruff check .
@@ -62,7 +62,7 @@ cfn-guard: ## Run AWS cfn-guard policy-as-code tests and validate infra/cfn/
 	fi
 
 evals: ## Run Promptfoo compliance guardrail evaluation suite
-	PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 npm --prefix evals install --no-audit --no-fund --no-package-lock
-	PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 ./evals/node_modules/.bin/promptfoo eval -c evals/promptfooconfig.yaml --no-cache --no-write
+	PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 npm --prefix tests/evals install --no-audit --no-fund --no-package-lock
+	PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 ./tests/evals/node_modules/.bin/promptfoo eval -c tests/evals/promptfooconfig.yaml --no-cache --no-write
 
 verify: lint test cfn-lint checkov cfn-guard evals ## Run full local pre-PR verification suite
