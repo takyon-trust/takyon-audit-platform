@@ -40,6 +40,7 @@ def test_repository_governance_artifacts_present() -> None:
         "infra/guard/takyon-security.guard",
         "tests/evals/package.json",
         "tests/evals/promptfooconfig.yaml",
+        "tests/integration/aws-emulator/Dockerfile",
     ]
     for rel_path in required_paths:
         assert (REPO_ROOT / rel_path).is_file(), f"Missing required governance artifact: {rel_path}"

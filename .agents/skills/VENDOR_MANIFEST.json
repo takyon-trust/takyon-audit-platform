@@ -149,6 +149,23 @@
         ".agents/skills/aws-cloudformation/references/validation-tool-selection.md": "5dcc41d42ef67902a180bf3e45f577d63d74423febbd5b10aeb4aff65af58657"
       }
     },
+    "aws-emulator": {
+      "upstream_repo": "aws/agent-toolkit-for-aws",
+      "commit_sha": "a2ba262c1a05b69c0bc3c77ccd86b10f083079d0",
+      "upstream_path": "skills/core-skills/aws-emulator",
+      "license": "Apache-2.0",
+      "files": {
+        ".agents/skills/aws-emulator/SKILL.md": "65866370638e0dbab4b36d270e422d911a8cacf47874608fde9415f234eb84d1",
+        ".agents/skills/aws-emulator/references/compatibility-check.md": "8b45caac6b2d789497255072bda5d497c9ef441c1dafc2d1199eb4d4e0a39449",
+        ".agents/skills/aws-emulator/references/compatibility-classify-traces.md": "e30c1b24254e99784a479629bc60c17fb508cd586b1fde651cc63c9070aa6e10",
+        ".agents/skills/aws-emulator/references/compatibility-find-usage.md": "e941ab6fafab067234a5339a84483023e2ef4cc34d215a5e49ccd099ba4407bb",
+        ".agents/skills/aws-emulator/references/connect.md": "010fa800b9abafd99fff4e843f1ae627d313c6f6bdafb59a74fdf5c0447b2c2b",
+        ".agents/skills/aws-emulator/references/container.md": "1b985c55149707f627613928fec2a77d779266a6ec9b2116f620aedc29388ac0",
+        ".agents/skills/aws-emulator/references/linux-package.md": "3628d8f72302461d8fae9bdfcab98672ff6d5092ca37dcce73160f0f59feefb0",
+        ".agents/skills/aws-emulator/references/rust-embedded.md": "4f4dc6a8917ab9606cbe467d01fe187d2df951cca0622e8d2288d5edb6de9510",
+        ".agents/skills/aws-emulator/references/troubleshooting.md": "3daecf16e99c432ddffbf2f6ebac4bb2cf9ceb747b8ad25ad7fa3356a12a6228"
+      }
+    },
     "aws-iam": {
       "upstream_repo": "aws/agent-toolkit-for-aws",
       "commit_sha": "a2ba262c1a05b69c0bc3c77ccd86b10f083079d0",

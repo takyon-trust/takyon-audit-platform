@@ -120,7 +120,7 @@
 ## 4. Five-Tier Testing Pyramid & Definition of Done
 
 1. **Level 1 — Unit & Policy Tests (`tests/unit/`, `tests/cedar_policy_tests/`):** Pure functional tests of 36 `TKY-*` rules, zero-egress sanitizer, SHA-256 hashing, and Cedar policy `DENY` assertions (`<30s`).
-2. **Level 2 — Integration Tests (`tests/integration/`):** `pytest` + `moto` / LocalStack validating in-account execution, BYO KMS/IAM/VPC CloudFormation conditions, S3 Vault writes, Config SQL queries, and MCP tool contracts.
+2. **Level 2 — Integration Tests (`tests/integration/`):** `pytest` + official **AWS Emulator** (primary fast local/CI AWS API backend on `127.0.0.1:9297`, isolated account `000000000000`, TLS verified) with `moto` fallback for `501 Not Implemented` compliance APIs, validating in-account execution, BYO KMS/IAM/VPC CloudFormation conditions, S3 Vault writes, Config SQL queries, and MCP tool contracts.
 3. **Level 3 — Promptfoo Agentic & Red-Team Evals (`tests/evals/promptfooconfig.yaml`):** Prompt injection, jailbreak, NRIC/FIN leak prevention, zero hallucinated clauses, valid CloudFormation diff syntax.
 4. **Level 4 — Full-Stack E2E Tests (`tests/e2e/`):** Ephemeral `ap-southeast-1` sandbox account with seeded drift fixtures across all 6 families + AWS Audit Manager assessment publish, `CreateAssessmentReport`, and `ValidateAssessmentReportIntegrity` verification.
 5. **Level 5 — Post-Deploy Smoke & Canary (`tests/smoke/`):** Liveness, TLS, Guardrail ping, OIDC token check, and 1-control canary verification.
