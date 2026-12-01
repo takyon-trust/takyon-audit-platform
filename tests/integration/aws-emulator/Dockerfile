@@ -13,4 +13,7 @@ USER 1000
 ENV HOME=/home/emulator
 ENV PATH=/opt/aws-emulator/bin:$PATH
 EXPOSE 9297
+HEALTHCHECK --interval=10s --timeout=3s --start-period=5s --retries=3 \
+    CMD curl -fsS --cacert /home/emulator/.aws/emulator/9297/ca.pem \
+        https://127.0.0.1:9297/__admin/health || exit 1
 ENTRYPOINT ["aws-emulator", "-b", "0.0.0.0"]
