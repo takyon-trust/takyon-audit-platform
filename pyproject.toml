@@ -3,6 +3,23 @@ name = "takyon-audit-platform"
 version = "0.1.0"
 description = "Takyon Trust automated compliance audit and evidence verification platform"
 requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+ci-core = [
+    "pytest==9.2.0",
+    "ruff==0.17.6",
+]
+ci-iac = [
+    "cfn-lint==1.61.0",
+]
+dev = [
+    { include-group = "ci-core" },
+    { include-group = "ci-iac" },
+]
+
+[tool.uv]
+package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

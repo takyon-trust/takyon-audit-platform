@@ -39,9 +39,13 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install hash-locked pytest
-        run: |
-          python3 -m pip install --require-hashes --only-binary=:all: -r .github/requirements-ci-core.txt
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+
+      - name: Install locked pytest from uv.lock
+        run: make install-ci-core
 
       - name: Run Smoke and E2E tests
         env:
@@ -61,7 +65,7 @@ jobs:
             sleep 1
             TARGET="http://127.0.0.1:18080/"
           fi
-          TARGET_URL="$TARGET" pytest tests/smoke tests/e2e -v
+          TARGET_URL="$TARGET" uv run --only-group ci-core --locked pytest tests/smoke tests/e2e -v
 
   dast-zap-baseline:
     name: DAST (OWASP ZAP Baseline)

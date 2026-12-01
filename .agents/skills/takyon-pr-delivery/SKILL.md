@@ -42,7 +42,7 @@ make verify    # Full pre-PR verification chain
 ### Additional Security & Sovereignty Checklist
 
 - **IaC changes (`infra/cfn/`):** Confirm all templates live under `infra/cfn/` (never `infra/cloudformation/`) and support optional customer-owned BYO parameters (`ExistingKmsKeyArn`, `PermissionsBoundaryArn`, `ExistingCollectorRoleArn`/`ExistingExecutionRoleArn`, `VpcId`/`PrivateSubnetIds`/`SecurityGroupIds`).
-- **Supply chain:** Pin any new GitHub Action to a 40-char commit SHA (must also be allowlisted in `allowed_actions: selected`). Keep core Python CI tools SHA-256 hash-locked in `.github/requirements-ci-core.txt`, IaC linters SHA-256 hash-locked in `.github/requirements-ci-iac.txt` (compiled from `.github/requirements-ci-iac.in` via `uv pip compile --generate-hashes`), Promptfoo pinned in `tests/evals/package.json`, and vendored skills recorded in `.agents/skills/VENDOR_MANIFEST.json`.
+- **Supply chain:** Pin any new GitHub Action to a 40-char commit SHA (must also be allowlisted in `allowed_actions: selected`). Keep Python runtime and CI dependencies declared in `pyproject.toml` and universally SHA-256 hash-locked in `uv.lock`, Promptfoo pinned in `tests/evals/package.json`, and vendored skills recorded in `.agents/skills/VENDOR_MANIFEST.json`.
 - **Zero static keys:** Never commit AWS access keys, tokens, or `.env` files. Use short-lived OIDC in CI and `aws sso login` / `aws login` locally.
 - **Threat modeling:** For new collector stacks, AgentCore MCP tools, Cedar policies, or AWS Audit Manager publishing flows, run a STRIDE review via the `takyon-threat-composer-ai` MCP server.
 

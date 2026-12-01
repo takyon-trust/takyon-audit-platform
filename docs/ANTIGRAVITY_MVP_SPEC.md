@@ -134,13 +134,11 @@ takyon-audit-platform/
 ├── AGENTS.md
 ├── Makefile
 ├── pyproject.toml
+├── uv.lock
 ├── .agents/
 │   └── skills/
 ├── .github/
 │   ├── dependabot.yml
-│   ├── requirements-ci-core.txt
-│   ├── requirements-ci-iac.in
-│   ├── requirements-ci-iac.txt
 │   └── workflows/
 │       ├── pr-checks.yml
 │       ├── security-and-test.yml
