@@ -8,7 +8,7 @@ dependencies = []
 [dependency-groups]
 ci-core = [
     "pytest==9.2.0",
-    "ruff==0.17.6",
+    "ruff==0.17.8",
 ]
 ci-iac = [
     "cfn-lint==1.61.0",
