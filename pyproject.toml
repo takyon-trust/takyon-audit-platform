@@ -11,7 +11,7 @@ ci-core = [
     "ruff==0.17.6",
 ]
 ci-iac = [
-    "cfn-lint==1.61.0",
+    "cfn-lint==1.64.0",
 ]
 dev = [
     { include-group = "ci-core" },
